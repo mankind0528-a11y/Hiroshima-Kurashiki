@@ -441,7 +441,7 @@
         </div>
       </div>
 
-      <!-- 總支出、分帳統計與分類佔比條 -->
+      <!-- 總支出、總共統計與分類佔比條 -->
       <div class="card-minimal rounded-2xl p-4 mb-4 space-y-3">
         <div class="flex items-end justify-between">
           <div>
@@ -454,22 +454,17 @@
           </div>
         </div>
 
-        <!-- 老公付 / 老婆付 / 總共 分帳統計 -->
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/70 text-center">
-            <div class="text-[10px] font-bold text-sky-400">👨 老公付</div>
-            <div id="payer-husband-twd" class="text-xs font-bold text-stone-800 mt-0.5">NT$ 0</div>
+        <!-- 總共支出統計 -->
+        <div class="bg-stone-50 rounded-xl px-3 py-2.5 border border-stone-200/70 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold text-theme-primary">💰 總共</span>
+            <span id="total-summary-count" class="text-[11px] text-stone-400">0 筆消費</span>
           </div>
-          <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/70 text-center">
-            <div class="text-[10px] font-bold text-rose-400">👩 老婆付</div>
-            <div id="payer-wife-twd" class="text-xs font-bold text-stone-800 mt-0.5">NT$ 0</div>
-          </div>
-          <div class="bg-stone-50 rounded-xl p-2.5 border border-stone-200/70 text-center">
-            <div class="text-[10px] font-bold text-emerald-400">💑 總共</div>
-            <div id="payer-total-twd" class="text-xs font-bold text-stone-800 mt-0.5">NT$ 0</div>
+          <div class="text-right">
+            <span id="total-summary-twd" class="text-xs font-bold text-stone-800">NT$ 0</span>
+            <span id="total-summary-jpy" class="text-[11px] text-stone-400 ml-1">(¥ 0)</span>
           </div>
         </div>
-        <div id="payer-bar" class="h-2 w-full rounded-full bg-stone-100 overflow-hidden flex"></div>
 
         <!-- 分類佔比條與圖例 -->
         <div class="pt-1 space-y-1.5">
@@ -493,17 +488,12 @@
           </select>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <input type="number" id="exp-amount" placeholder="金額" class="text-xs bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none" />
+          <input type="number" id="exp-amount" placeholder="金額" class="col-span-2 text-xs bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 focus:outline-none" />
           <select id="exp-currency" class="text-xs bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-2 focus:outline-none">
             <option value="JPY">JPY ¥</option>
             <option value="TWD">TWD $</option>
             <option value="USD">USD $</option>
             <option value="KRW">KRW ₩</option>
-          </select>
-          <select id="exp-payer" class="text-xs bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-2 focus:outline-none">
-            <option value="老公付">👨 老公付</option>
-            <option value="老婆付">👩 老婆付</option>
-            <option value="總共">💑 總共</option>
           </select>
         </div>
         <div class="flex gap-2">
@@ -1850,7 +1840,7 @@
           ? parsed.textColor
           : 'default';
 
-        // 整理記帳：徹底過濾舊版殘留的原版範例記帳（exp_init_1 / exp_init_2），並相容舊「共同」->「總共」
+        // 整理記帳：徹底過濾舊版殘留的原版範例記帳（exp_init_1 / exp_init_2）
         const rawExpenses = parsed.expenses !== undefined ? toArraySafe(parsed.expenses) : [];
         const cleanExpenses = rawExpenses
           .filter(ex => {
@@ -1866,7 +1856,6 @@
             category: ex && CATEGORY_COLORS[ex.category] ? ex.category : '其他',
             amount: Number(ex && ex.amount) || 0,
             currency: ex && CURRENCY_TO_TWD[ex.currency] ? ex.currency : 'JPY',
-            payer: ex && ex.payer === '共同' ? '總共' : (ex && ['老公付', '老婆付', '總共'].includes(ex.payer) ? ex.payer : '總共'),
             note: typeof (ex && ex.note) === 'string' ? ex.note : ''
           }));
 
@@ -2151,6 +2140,7 @@
         lastKnownCloudTs: 0,
         lastKnownCloudCustom: false,
         lastArchivedCloudTs: 0,
+        hasPurgedLegacyOnce: false,
         retryTimer: null,
         pollTimer: null,
         lifecycleBound: false,
@@ -3757,6 +3747,13 @@
           const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.mapQuery || item.title)}`;
           const isFirst = idx === 0;
           const isLast = idx === day.items.length - 1;
+          const noteColorBtnsHtml = NOTE_COLOR_PRESETS.map(p => {
+            const bgStyle = p.color
+              ? 'background:' + p.color
+              : 'background:linear-gradient(135deg,#f1f5f9 50%,#475569 50%)';
+            const titleText = p.color ? ('將選取文字設為' + p.label) : '還原選取文字原色';
+            return '<button type="button" data-action="note-color" data-index="' + idx + '" data-color="' + p.color + '" title="' + titleText + '" class="w-4 h-4 rounded-full border border-stone-400/60 hover:scale-110 active:scale-95 transition" style="' + bgStyle + '"></button>';
+          }).join('');
 
           htmlParts.push(`
             <div class="card-minimal rounded-2xl p-4 space-y-2.5">
@@ -3787,10 +3784,7 @@
                 <div class="flex items-center justify-between gap-1.5 flex-wrap">
                   <span class="text-[10px] font-semibold text-stone-400">📝 反白選取文字再點色票上色</span>
                   <div class="flex items-center gap-1.5">
-                    ${NOTE_COLOR_PRESETS.map(p => {
-                      const bgStyle = p.color ? `background:${p.color}` : 'background:linear-gradient(135deg,#f1f5f9 50%,#475569 50%)';
-                      return `<button type="button" data-action="note-color" data-index="${idx}" data-color="${p.color}" title="${p.color ? '將選取文字設為' + p.label : '還原選取文字原色'}" class="w-4 h-4 rounded-full border border-stone-400/60 hover:scale-110 active:scale-95 transition" style="${bgStyle}"></button>`;
-                    }).join('')}
+                    ${noteColorBtnsHtml}
                     <label title="自訂選取文字顏色" class="w-4 h-4 rounded-full border border-stone-400/60 overflow-hidden cursor-pointer shrink-0 hover:scale-110 transition" style="background:conic-gradient(#f43f5e,#f59e0b,#eab308,#22c55e,#0ea5e9,#a855f7,#f43f5e)">
                       <input type="color" data-action="note-color-custom" data-index="${idx}" value="#fde047" class="opacity-0 w-0 h-0" />
                     </label>
@@ -3848,38 +3842,26 @@
         document.getElementById('custom-rate-input').value = state.exchangeRate;
 
         let totalTwd = 0;
-        const payerTotals = { '老公付': 0, '老婆付': 0, '總共': 0 };
         const catTotals = {};
 
         state.expenses.forEach(exp => {
           const twd = toTWD(exp.amount, exp.currency);
           totalTwd += twd;
-          const pKey = payerTotals[exp.payer] !== undefined ? exp.payer : '總共';
-          payerTotals[pKey] += twd;
           catTotals[exp.category] = (catTotals[exp.category] || 0) + twd;
         });
 
         const totalJpy = state.exchangeRate > 0 ? Math.round(totalTwd / state.exchangeRate) : 0;
-        document.getElementById('total-twd').textContent = 'NT$ ' + Math.round(totalTwd).toLocaleString();
-        document.getElementById('total-jpy').textContent = '¥ ' + totalJpy.toLocaleString();
+        const formattedTwd = 'NT$ ' + Math.round(totalTwd).toLocaleString();
+        const formattedJpy = '¥ ' + totalJpy.toLocaleString();
+        document.getElementById('total-twd').textContent = formattedTwd;
+        document.getElementById('total-jpy').textContent = formattedJpy;
 
-        document.getElementById('payer-husband-twd').textContent = 'NT$ ' + Math.round(payerTotals['老公付']).toLocaleString();
-        document.getElementById('payer-wife-twd').textContent = 'NT$ ' + Math.round(payerTotals['老婆付']).toLocaleString();
-        document.getElementById('payer-total-twd').textContent = 'NT$ ' + Math.round(payerTotals['總共']).toLocaleString();
-
-        const payerBar = document.getElementById('payer-bar');
-        if (totalTwd > 0) {
-          const hPct = (payerTotals['老公付'] / totalTwd) * 100;
-          const wPct = (payerTotals['老婆付'] / totalTwd) * 100;
-          const tPct = (payerTotals['總共'] / totalTwd) * 100;
-          payerBar.innerHTML = `
-            <div style="width:${hPct}%;background:#38bdf8"></div>
-            <div style="width:${wPct}%;background:#fb7185"></div>
-            <div style="width:${tPct}%;background:#34d399"></div>
-          `;
-        } else {
-          payerBar.innerHTML = '';
-        }
+        const sumCountEl = document.getElementById('total-summary-count');
+        const sumTwdEl = document.getElementById('total-summary-twd');
+        const sumJpyEl = document.getElementById('total-summary-jpy');
+        if (sumCountEl) sumCountEl.textContent = state.expenses.length + ' 筆消費';
+        if (sumTwdEl) sumTwdEl.textContent = formattedTwd;
+        if (sumJpyEl) sumJpyEl.textContent = `(${formattedJpy})`;
 
         const expBar = document.getElementById('expense-bar');
         const expLegend = document.getElementById('expense-legend');
@@ -3914,11 +3896,6 @@
         listEl.innerHTML = state.expenses.map((exp, idx) => {
           const twd = Math.round(toTWD(exp.amount, exp.currency));
           const sym = currencySymbol[exp.currency] || '';
-          const payerBadgeColor = exp.payer === '老公付'
-            ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
-            : exp.payer === '老婆付'
-              ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-              : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
 
           return `
             <div class="card-minimal rounded-2xl p-3.5 flex items-center justify-between gap-2">
@@ -3926,7 +3903,6 @@
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="w-2 h-2 rounded-full shrink-0" style="background:${CATEGORY_COLORS[exp.category] || '#94a3b8'}"></span>
                   <span class="text-xs font-bold text-stone-800 truncate">${escapeHtml(exp.name)}</span>
-                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${payerBadgeColor}">${escapeHtml(exp.payer)}</span>
                 </div>
                 <div class="text-[11px] text-stone-400 mt-1">
                   ${escapeHtml(exp.category)}${exp.note ? ' · ' + escapeHtml(exp.note) : ''}
@@ -4116,12 +4092,12 @@
         const cand = lastRecoveryItems[idx];
         if (!cand || !cand.data) return;
 
-        HistoryManager.record('還原舊排程前自動備份', state);
-        if (isCustomItinerary(state)) {
-          CustomVault.record('還原舊排程前封存', state);
+        let cloned;
+        try {
+          cloned = normalizeState(JSON.parse(JSON.stringify(cand.data)));
+        } catch (e) {
+          cloned = normalizeState(sanitizeForCloud(cand.data));
         }
-
-        const cloned = normalizeState(JSON.parse(JSON.stringify(cand.data)));
         if (mode === 'itinerary-only') {
           state.days = cloned.days;
           state.activeDay = 0;
@@ -4516,7 +4492,6 @@
           const catInput = document.getElementById('exp-category');
           const amtInput = document.getElementById('exp-amount');
           const curInput = document.getElementById('exp-currency');
-          const payerInput = document.getElementById('exp-payer');
           const noteInput = document.getElementById('exp-note');
 
           const name = nameInput.value.trim();
@@ -4532,7 +4507,6 @@
             category: catInput.value || '其他',
             amount,
             currency: curInput.value || 'JPY',
-            payer: payerInput.value || '總共',
             note: noteInput.value.trim()
           });
 
