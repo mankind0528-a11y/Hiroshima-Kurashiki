@@ -2106,9 +2106,12 @@
               </div>
 
               <div>
-                <h3 class="card-title text-sm font-extrabold text-main leading-snug">${escapeHtml(item.title)}</h3>
+                <div class="flex items-center gap-2">
+                  <button type="button" data-action="focus-map" data-idx="${idx}" title="在地圖查看第 ${idx + 1} 站" class="w-6 h-6 rounded-full bg-theme-primary text-white text-xs font-extrabold font-mono inline-flex items-center justify-center shrink-0 shadow-sm border-2 border-white/80 active:scale-90 transition">${idx + 1}</button>
+                  <h3 class="card-title text-sm font-extrabold text-main leading-snug">${escapeHtml(item.title)}</h3>
+                </div>
                 ${item.location ? `
-                  <a href="${gmapSearch}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] text-muted hover:text-theme-primary mt-1">
+                  <a href="${gmapSearch}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] text-muted hover:text-theme-primary mt-1 pl-8">
                     <span>📍</span>
                     <span class="underline decoration-dotted">${escapeHtml(item.location)}</span>
                   </a>
