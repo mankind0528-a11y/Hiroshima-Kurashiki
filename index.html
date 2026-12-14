@@ -301,7 +301,10 @@
             🗺️ 地圖
           </button>
           <button type="button" id="calc-all-drive-btn" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-theme-tint text-theme-primary border border-theme active:scale-95 transition">
-            🚗 算今日車程
+            🚗 算今日開車
+          </button>
+          <button type="button" id="calc-all-walk-btn" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/35 active:scale-95 transition">
+            🚶 算今日走路
           </button>
           <button type="button" id="open-add-activity-btn" class="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-theme-primary text-white shadow-sm active:scale-95 transition">
             ＋ 新增行程
@@ -616,21 +619,20 @@
   <!-- =========================================================
        彈窗 1：新增 / 編輯行程（含局部選字調色筆記）
        ========================================================= -->
-  <div id="activity-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="card-minimal w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl p-5 max-h-[90vh] overflow-y-auto space-y-3">
+  <div id="activity-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-minimal w-full max-w-md rounded-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 id="activity-modal-title" class="text-base font-extrabold text-main">新增行程</h3>
-        <button type="button" id="close-activity-modal" class="w-8 h-8 rounded-full bg-subtle text-muted flex items-center justify-center font-bold">✕</button>
+        <h3 id="activity-modal-title" class="text-sm font-extrabold text-main">新增行程</h3>
+        <button type="button" id="close-activity-modal" class="w-7 h-7 rounded-full bg-subtle text-muted flex items-center justify-center text-xs font-bold">✕</button>
       </div>
-
       <input type="hidden" id="act-id" />
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="block text-[11px] font-semibold text-muted mb-1">時間</label>
-          <input type="time" id="act-time" value="09:00" class="w-full text-xs bg-subtle border border-card rounded-xl px-2.5 py-2 focus:outline-none" />
+          <label for="act-time" class="block text-[11px] font-semibold text-muted mb-1">時間</label>
+          <input type="time" id="act-time" value="09:30" class="w-full text-xs font-mono bg-subtle border border-card rounded-xl px-3 py-2 focus:outline-none" />
         </div>
-        <div class="col-span-2">
-          <label class="block text-[11px] font-semibold text-muted mb-1">分類</label>
+        <div>
+          <label for="act-category" class="block text-[11px] font-semibold text-muted mb-1">分類</label>
           <select id="act-category" class="w-full text-xs bg-subtle border border-card rounded-xl px-2.5 py-2 focus:outline-none">
             <option value="景點">⛩️ 景點</option>
             <option value="美食">🍜 美食</option>
@@ -641,26 +643,21 @@
           </select>
         </div>
       </div>
-
       <div>
-        <label class="block text-[11px] font-semibold text-muted mb-1">行程名稱 *</label>
-        <input type="text" id="act-title" placeholder="例如：嚴島神社、倉敷美觀地區" class="w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
+        <label for="act-title" class="block text-[11px] font-semibold text-muted mb-1">行程名稱 *</label>
+        <input type="text" id="act-title" placeholder="例：嚴島神社、倉敷美觀地區" class="w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
       </div>
-
       <div>
-        <label class="block text-[11px] font-semibold text-muted mb-1">地點 / 地址（供地圖定位與計算開車時間）</label>
-        <input type="text" id="act-location" placeholder="例如：宮島口、倉敷美觀地區、廣島車站" class="w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
+        <label for="act-location" class="block text-[11px] font-semibold text-muted mb-1">地點 / 地址（供 Google Maps 路線與時間計算）</label>
+        <input type="text" id="act-location" placeholder="例：広島県廿日市市宮島町" class="w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
       </div>
-
-      <!-- 局部反白選字調色筆記 -->
       <div>
-        <div class="flex items-center justify-between mb-1">
-          <label class="text-[11px] font-semibold text-muted">筆記（反白選取文字後點色票即可局部上色）</label>
+        <label class="block text-[11px] font-semibold text-muted mb-1">行程筆記（反白選取文字可局部調色）</label>
+        <div class="bg-subtle border border-card rounded-xl p-2.5 space-y-2">
+          <div id="modal-note-toolbar" class="flex items-center gap-1.5 flex-wrap pb-1.5 border-b border-card"></div>
+          <div id="modal-note-editor" contenteditable="true" class="note-rich-editor text-xs text-main min-h-[72px]" data-placeholder="輸入必吃美食、預約編號、注意事項..."></div>
         </div>
-        <div id="modal-note-toolbar" class="flex items-center gap-1.5 flex-wrap mb-1.5 p-1.5 rounded-xl bg-subtle border border-card"></div>
-        <div id="modal-note-editor" contenteditable="true" data-placeholder="輸入預約編號、必點美食或注意事項..." class="note-rich-editor w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 min-h-[82px]"></div>
       </div>
-
       <div class="flex gap-2 pt-1">
         <button type="button" id="cancel-activity-btn" class="flex-1 py-2.5 rounded-xl bg-subtle text-main text-xs font-bold border border-card">取消</button>
         <button type="button" id="save-activity-btn" class="flex-1 py-2.5 rounded-xl bg-theme-primary text-white text-xs font-bold shadow-sm">💾 儲存行程</button>
@@ -669,20 +666,21 @@
   </div>
 
   <!-- =========================================================
-       彈窗 2：車程時間手動微調 / 自動計算
+       彈窗 2：車程與步行時間手動微調 / 自動計算
        ========================================================= -->
   <div id="transit-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="card-minimal w-full max-w-sm rounded-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-extrabold text-main">🚗 站間開車時間設定</h3>
+        <h3 class="text-sm font-extrabold text-main">🚗 / 🚶 站間移動時間設定</h3>
         <button type="button" id="close-transit-modal" class="w-7 h-7 rounded-full bg-subtle text-muted flex items-center justify-center text-xs font-bold">✕</button>
       </div>
       <p id="transit-route-label" class="text-[11px] text-muted bg-subtle rounded-xl p-2.5 border border-card"></p>
-      <input type="text" id="transit-input" placeholder="例：🚗 開車 · 約 35 分鐘 (22.4 km)" class="w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
-      <div class="flex gap-2">
-        <button type="button" id="transit-auto-calc-btn" class="flex-1 py-2.5 rounded-xl bg-theme-tint text-theme-primary border border-theme text-xs font-bold">🚗 自動重算開車</button>
-        <button type="button" id="transit-save-btn" class="flex-1 py-2.5 rounded-xl bg-theme-primary text-white text-xs font-bold">儲存</button>
+      <input type="text" id="transit-input" placeholder="例：🚗 開車 · 約 25 分鐘 或 🚶 走路 · 約 12 分鐘" class="w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="transit-auto-calc-btn" class="py-2.5 rounded-xl bg-theme-tint text-theme-primary border border-theme text-xs font-bold active:scale-95 transition">🚗 自動算開車</button>
+        <button type="button" id="transit-auto-walk-btn" class="py-2.5 rounded-xl bg-emerald-500/15 text-emerald-500 border border-emerald-500/35 text-xs font-bold active:scale-95 transition">🚶 自動算走路</button>
       </div>
+      <button type="button" id="transit-save-btn" class="w-full py-2.5 rounded-xl bg-theme-primary text-white text-xs font-bold shadow-sm active:scale-95 transition">💾 儲存時間</button>
     </div>
   </div>
 
@@ -765,10 +763,21 @@
         TWD: { name: '新台幣', symbol: 'NT$', flag: '🇹🇼', toTwd: 1, decimals: 0 },
         USD: { name: '美元', symbol: '$', flag: '🇺🇸', toTwd: 32.5, decimals: 2 },
         KRW: { name: '韓元', symbol: '₩', flag: '🇰🇷', toTwd: 0.0235, decimals: 0 },
-        EUR: { name: '歐元', symbol: '€', flag: '🇪🇺', toTwd: 34.8, decimals: 2 },
+        EUR: { name: '歐元', symbol: '€', flag: '🇪🇺', toTwd: 35.0, decimals: 2 },
         HKD: { name: '港幣', symbol: 'HK$', flag: '🇭🇰', toTwd: 4.18, decimals: 2 },
-        CNY: { name: '人民幣', symbol: 'CN¥', flag: '🇨🇳', toTwd: 4.48, decimals: 2 }
+        CNY: { name: '人民幣', symbol: '¥', flag: '🇨🇳', toTwd: 4.48, decimals: 2 }
       };
+
+      const NOTE_COLOR_PRESETS = [
+        { color: '', label: '還原預設原色' },
+        { color: '#dc2626', label: '重點紅' },
+        { color: '#ea580c', label: '暖橘色' },
+        { color: '#ca8a04', label: '琥珀黃' },
+        { color: '#16a34a', label: '薄荷綠' },
+        { color: '#0284c7', label: '晴空藍' },
+        { color: '#db2777', label: '櫻花粉' },
+        { color: '#9333ea', label: '質感紫' }
+      ];
 
       const CHECKLIST_CATEGORIES = [
         '證件與票券',
@@ -778,58 +787,90 @@
         '廣島倉敷行前確認'
       ];
 
-      // 供使用者手動一鍵加入的 5 大類共 16 項行前清單（絕不自動塞入）
       const SUGGESTED_CHECKLIST_ITEMS = [
-        { category: '證件與票券', text: '護照正本（確認效期 6 個月以上）' },
-        { category: '證件與票券', text: 'Visit Japan Web 預先填寫與 QR Code 截圖' },
-        { category: '證件與票券', text: '台灣駕照正本 ＋ 日本語譯本（自駕必備）' },
-        { category: '證件與票券', text: '機票電子憑證、飯店訂房確認單、旅平險保單' },
-        { category: '交通與網路', text: '日本 eSIM / SIM 卡或漫遊開通確認' },
-        { category: '交通與網路', text: 'ICOCA / Suica（Apple Pay 綁定與儲值）' },
-        { category: '交通與網路', text: '日圓現金與高回饋海外信用卡（含免手續費卡）' },
-        { category: '衣物與防曬', text: '透氣夏季換洗衣物（6天份）與好走運動鞋' },
-        { category: '衣物與防曬', text: '陽傘 / 摺疊晴雨傘、防曬乳、太陽眼鏡' },
-        { category: '衣物與防曬', text: '輕薄防曬外套（室內冷氣與搭船海風用）' },
-        { category: '電子與常備品', text: '行動電源（限隨身手提上飛機）與充電線' },
-        { category: '電子與常備品', text: '個人常備藥（腸胃藥、止痛藥、暈船藥、OK繃）' },
-        { category: '電子與常備品', text: '折疊購物袋與行李秤' },
-        { category: '廣島倉敷行前確認', text: '查詢宮島嚴島神社每日乾潮／滿潮時間表' },
-        { category: '廣島倉敷行前確認', text: '確認租車取還車地點、ETC 卡與保險方案' },
-        { category: '廣島倉敷行前確認', text: '確認倉敷美觀地區遊船與熱門餐廳預約時段' }
+        { category: '證件與票券', text: '護照（確認效期滿 6 個月以上）' },
+        { category: '證件與票券', text: 'Visit Japan Web 入境與海關 QR Code 截圖' },
+        { category: '證件與票券', text: '電子機票、飯店訂房確認單、旅遊平安險保單' },
+        { category: '證件與票券', text: '日幣現金、海外回饋信用卡（2 張以上備用）' },
+        { category: '交通與網路', text: '台灣駕照正本 ＋ 日本駕照譯本（自駕必備）' },
+        { category: '交通與網路', text: '日本 eSIM / SIM 卡或 Wi-Fi 機' },
+        { category: '交通與網路', text: 'ICOCA / Suica 交通卡（手機綁定或實體卡）' },
+        { category: '衣物與防曬', text: '夏季透氣服裝、好走耐走鞋、薄外套（室內冷氣用）' },
+        { category: '衣物與防曬', text: '防曬乳、太陽眼鏡、遮陽帽、晴雨兩用折疊傘' },
+        { category: '衣物與防曬', text: '個人盥洗用品、換洗衣物與收納袋' },
+        { category: '電子與常備品', text: '手機充電線、多孔豆腐頭、行動電源（務必手提上機）' },
+        { category: '電子與常備品', text: '常備藥品（腸胃藥、止痛藥、暈車藥、OK繃）' },
+        { category: '電子與常備品', text: '行李秤、備用摺疊購物袋（血拼退稅好用）' },
+        { category: '廣島倉敷行前確認', text: '查詢嚴島神社大鳥居乾潮／滿潮時間表' },
+        { category: '廣島倉敷行前確認', text: '確認倉敷川遊船與熱門餐廳營業／公休日' },
+        { category: '廣島倉敷行前確認', text: '確認機場接送、租車取還地點與營業時間' }
       ];
 
-      // 局部反白選字調色色票
-      const NOTE_COLOR_PRESETS = [
-        { id: 'reset', label: '原色', color: '' },
-        { id: 'yellow', label: '亮黃', color: '#eab308' },
-        { id: 'orange', label: '暖橘', color: '#f97316' },
-        { id: 'pink', label: '櫻粉', color: '#ec4899' },
-        { id: 'sky', label: '晴藍', color: '#0ea5e9' },
-        { id: 'green', label: '薄荷', color: '#10b981' },
-        { id: 'red', label: '重點紅', color: '#ef4444' }
-      ];
-
-      // 廣島・宮島・倉敷・岡山常見景點座標表（加速開車時間計算與地圖定位）
+      // 廣島・宮島・倉敷・岡山常見景點、飯店、餐廳與商圈座標表（加速開車／走路時間計算與地圖定位）
       const KNOWN_PLACES = [
-        { keys: ['廣島機場', 'hiroshima airport'], lat: 34.4361, lng: 132.9194 },
-        { keys: ['廣島站', '廣島車站', 'hiroshima station', '廣島喜來登'], lat: 34.3977, lng: 132.4754 },
-        { keys: ['原爆圓頂', '和平紀念公園', '和平公園', '資料館'], lat: 34.3955, lng: 132.4536 },
-        { keys: ['廣島城', '縮景園'], lat: 34.4027, lng: 132.4591 },
-        { keys: ['紙屋町', '本通', '八丁堀', '廣島本通'], lat: 34.3932, lng: 132.4576 },
-        { keys: ['宮島口', '宮島渡輪'], lat: 34.3125, lng: 132.3029 },
-        { keys: ['宮島', '嚴島神社', '大鳥居', '彌山', '表參道商店街'], lat: 34.2960, lng: 132.3198 },
-        { keys: ['吳市', '大和博物館'], lat: 34.2412, lng: 132.5557 },
-        { keys: ['尾道', '千光寺', '尾道商店街'], lat: 34.4090, lng: 133.2051 },
-        { keys: ['竹原', '大久野島', '兔子島', '忠海'], lat: 34.3370, lng: 132.9936 },
-        { keys: ['倉敷', '美觀地區', '倉敷美觀', '大原美術館', '阿智神社'], lat: 34.5960, lng: 133.7716 },
-        { keys: ['三井outlet', '倉敷outlet', 'ario倉敷', '倉敷站'], lat: 34.6020, lng: 133.7656 },
-        { keys: ['兒島', '牛仔褲街', '鷲羽山'], lat: 34.4628, lng: 133.8062 },
-        { keys: ['岡山站', '岡山車站', 'aeon mall 岡山'], lat: 34.6664, lng: 133.9181 },
-        { keys: ['岡山城', '後樂園', '岡山後樂園'], lat: 34.6685, lng: 133.9357 },
-        { keys: ['吉備津神社'], lat: 34.6708, lng: 133.8505 },
-        { keys: ['直島', '宇野港'], lat: 34.4926, lng: 133.9535 },
-        { keys: ['錦帶橋', '岩國'], lat: 34.1676, lng: 132.1784 },
-        { keys: ['福山', '鞆之浦'], lat: 34.3834, lng: 133.3821 }
+        // 機場與主要車站
+        { keys: ['廣島機場', '広島空港', 'hiroshima airport'], lat: 34.4361, lng: 132.9194 },
+        { keys: ['廣島站', '廣島車站', '広島駅', 'hiroshima station', 'ekie', 'ekie廣島', '麗ちゃん'], lat: 34.3977, lng: 132.4754 },
+        { keys: ['廣島喜來登', '喜來登大飯店', 'sheraton grand hiroshima', 'シェラトン'], lat: 34.3987, lng: 132.4765 },
+        { keys: ['廣島格蘭比亞', '格蘭比亞大飯店', 'granvia hiroshima', 'グランヴィア広島'], lat: 34.3986, lng: 132.4748 },
+        { keys: ['廣島站南口', 'bic camera 廣島', '福屋廣島站前'], lat: 34.3965, lng: 132.4752 },
+        // 廣島市區景點・商圈・美食・飯店
+        { keys: ['原爆圓頂', '原爆ドーム', 'atomic bomb dome'], lat: 34.3955, lng: 132.4536 },
+        { keys: ['紙鶴塔', 'おりづるタワー', 'orizuru tower'], lat: 34.3953, lng: 132.4547 },
+        { keys: ['和平紀念公園', '平和記念公園', 'peace memorial park'], lat: 34.3929, lng: 132.4525 },
+        { keys: ['和平紀念資料館', '平和記念資料館', 'peace memorial museum'], lat: 34.3916, lng: 132.4521 },
+        { keys: ['廣島城', '広島城', 'hiroshima castle'], lat: 34.4027, lng: 132.4591 },
+        { keys: ['縮景園', 'shukkeien'], lat: 34.4001, lng: 132.4675 },
+        { keys: ['廣島美術館', 'ひろしま美術館'], lat: 34.3991, lng: 132.4581 },
+        { keys: ['廣島縣立美術館', '広島県立美術館'], lat: 34.4003, lng: 132.4658 },
+        { keys: ['廣島現代美術館', '広島市現代美術館', '比治山'], lat: 34.3863, lng: 132.4730 },
+        { keys: ['紙屋町', '廣島sogo', 'sogo廣島', 'そごう広島', '麗嘉皇家', 'rihga royal'], lat: 34.3961, lng: 132.4569 },
+        { keys: ['廣島本通', '本通商店街', '本通', 'hondori'], lat: 34.3932, lng: 132.4576 },
+        { keys: ['廣島parco', 'parco廣島', '広島パルコ', '八丁堀', '唐吉訶德廣島', 'ドンキホーテ広島'], lat: 34.3928, lng: 132.4616 },
+        { keys: ['廣島燒村', 'お好み村', 'okonomimura', '新天地'], lat: 34.3917, lng: 132.4624 },
+        { keys: ['長田屋', 'お好み焼 長田屋'], lat: 34.3944, lng: 132.4545 },
+        { keys: ['みっちゃん', '八昌', '流川'], lat: 34.3915, lng: 132.4642 },
+        { keys: ['廣島希爾頓', 'hilton hiroshima', 'ヒルトン広島'], lat: 34.3883, lng: 132.4631 },
+        { keys: ['ana皇冠假日', 'ana crowne plaza hiroshima', '三井花園廣島'], lat: 34.3895, lng: 132.4557 },
+        { keys: ['廣島港', '宇品港', '宇品'], lat: 34.3526, lng: 132.4576 },
+        { keys: ['the outlets hiroshima', '廣島outlet', 'ジ アウトレット広島'], lat: 34.3908, lng: 132.3627 },
+        { keys: ['aeon mall 廣島府中', 'イオンモール広島府中'], lat: 34.3958, lng: 132.4987 },
+        // 宮島・廿日市
+        { keys: ['宮島口', '宮島口站', '宮島渡輪', '宮島口棧橋', '上野穴子飯', 'うえの', 'あなごめしうえの'], lat: 34.3125, lng: 132.3029 },
+        { keys: ['宮島棧橋', '宮島港', '宮島碼頭'], lat: 34.2995, lng: 132.3234 },
+        { keys: ['表參道商店街', '宮島表參道', '牡蠣屋', '紅葉堂', '揚もみじ', '伊都岐珈琲'], lat: 34.2981, lng: 132.3215 },
+        { keys: ['嚴島神社', '厳島神社', '大鳥居', '宮島', 'itsukushima'], lat: 34.2960, lng: 132.3198 },
+        { keys: ['千疊閣', '豊国神社', '五重塔'], lat: 34.2966, lng: 132.3210 },
+        { keys: ['大聖院', 'daishoin'], lat: 34.2916, lng: 132.3190 },
+        { keys: ['宮島水族館', 'みやじマリン'], lat: 34.2932, lng: 132.3143 },
+        { keys: ['紅葉谷公園', '紅葉谷', '彌山纜車', '宮島纜車', '宮島ロープウエー'], lat: 34.2921, lng: 132.3248 },
+        { keys: ['彌山', '獅子岩', '彌山展望台'], lat: 34.2797, lng: 132.3194 },
+        // 倉敷・兒島
+        { keys: ['倉敷站', '倉敷車站', '倉敷駅', 'kurashiki station'], lat: 34.6019, lng: 133.7657 },
+        { keys: ['三井outlet倉敷', '三井outlet', '倉敷outlet', 'ario倉敷', 'アリオ倉敷'], lat: 34.6042, lng: 133.7647 },
+        { keys: ['倉敷美觀地區', '美觀地區', '倉敷美觀', '倉敷川', '倉敷川遊船', '倉敷'], lat: 34.5960, lng: 133.7716 },
+        { keys: ['大原美術館', 'ohara museum'], lat: 34.5962, lng: 133.7707 },
+        { keys: ['阿智神社', '鶴形山'], lat: 34.5979, lng: 133.7736 },
+        { keys: ['有鄰庵', '有隣庵', '三宅商店', '倉敷桃子', '林源十郎商店', '倉敷本町'], lat: 34.5968, lng: 133.7732 },
+        { keys: ['常春藤廣場', '倉敷常春藤廣場', 'ivy square', 'アイビースクエア', '倉敷國際飯店', '倉敷皇家花園'], lat: 34.5947, lng: 133.7740 },
+        { keys: ['兒島站', '兒島牛仔褲街', '牛仔褲街', '児島ジーンズストリート'], lat: 34.4628, lng: 133.8062 },
+        { keys: ['鷲羽山', '鷲羽山展望台'], lat: 34.4368, lng: 133.8104 },
+        // 岡山・尾道・吳市・岩國・福山・瀨戶內
+        { keys: ['岡山站', '岡山車站', '岡山駅', 'okayama station'], lat: 34.6664, lng: 133.9181 },
+        { keys: ['aeon mall 岡山', 'イオンモール岡山'], lat: 34.6626, lng: 133.9189 },
+        { keys: ['岡山城', 'okayama castle'], lat: 34.6652, lng: 133.9361 },
+        { keys: ['岡山後樂園', '後樂園', 'korakuen'], lat: 34.6685, lng: 133.9357 },
+        { keys: ['吉備津神社', 'kibitsu'], lat: 34.6708, lng: 133.8505 },
+        { keys: ['尾道站', '尾道車站', '尾道u2', 'onomichi u2', '尾道商店街'], lat: 34.4050, lng: 133.1932 },
+        { keys: ['尾道', '千光寺', '千光寺纜車', '貓之細道'], lat: 34.4106, lng: 133.1997 },
+        { keys: ['吳市', '吳站', '大和博物館', '鐵鯨館', 'てつのくじら館'], lat: 34.2412, lng: 132.5557 },
+        { keys: ['竹原', '竹原老街'], lat: 34.3426, lng: 132.9073 },
+        { keys: ['忠海港', '忠海站', '大久野島', '兔子島', '兔島'], lat: 34.3075, lng: 132.9936 },
+        { keys: ['錦帶橋', '岩國', '岩國城', '錦帯橋'], lat: 34.1676, lng: 132.1784 },
+        { keys: ['福山站', '福山城', '福山'], lat: 34.4892, lng: 133.3614 },
+        { keys: ['鞆之浦', '鞆の浦'], lat: 34.3834, lng: 133.3821 },
+        { keys: ['宇野港', '宇野站'], lat: 34.4926, lng: 133.9535 },
+        { keys: ['直島', '宮浦港', '草間彌生南瓜'], lat: 34.4601, lng: 133.9957 }
       ];
 
       /* ---------------------------------------------------------
@@ -936,15 +977,99 @@
         return (div.textContent || '').trim();
       }
 
-      function matchKnownPlace(text) {
-        const low = String(text || '').toLowerCase();
-        if (!low.trim()) return null;
-        for (const p of KNOWN_PLACES) {
-          if (p.keys.some(k => low.includes(k.toLowerCase()))) {
-            return { lat: p.lat, lng: p.lng };
+      // 繁體中文旅遊常用地名轉日文漢字／片假名（大幅提升日本地標與地址定位成功率）
+      function toJapanesePlaceQuery(str) {
+        let s = String(str || '').trim();
+        if (!s) return '';
+        const phraseMap = [
+          ['原爆圓頂', '原爆ドーム'], ['和平紀念公園', '平和記念公園'], ['和平紀念資料館', '平和記念資料館'],
+          ['紙鶴塔', 'おりづるタワー'], ['廣島燒村', 'お好み村'], ['美觀地區', '美観地区'],
+          ['常春藤廣場', 'アイビースクエア'], ['牛仔褲街', 'ジーンズストリート'], ['貓之細道', '猫の細道'],
+          ['兔子島', '大久野島'], ['兔島', '大久野島'], ['鐵鯨館', 'てつのくじら館'], ['鞆之浦', '鞆の浦'],
+          ['表參道商店街', '表参道商店街'], ['星巴克', 'スターバックス'], ['唐吉訶德', 'ドン・キホーテ'],
+          ['東橫INN', '東横イン'], ['東橫inn', '東横イン'], ['喜來登', 'シェラトン'],
+          ['格蘭比亞', 'グランヴィア'], ['麗嘉皇家', 'リーガロイヤル'], ['皇家花園', 'ロイヤルパーク'],
+          ['三井花園', '三井ガーデン'], ['大和魯內', 'ダイワロイネット'],
+          ['大飯店', 'ホテル'], ['飯店', 'ホテル'], ['酒店', 'ホテル'],
+          ['車站', '駅'], ['機場', '空港'], ['纜車', 'ロープウェイ'], ['渡輪', 'フェリー'],
+          ['拉麵', 'ラーメン'], ['咖啡廳', 'カフェ'], ['咖啡館', 'カフェ'], ['咖啡', 'カフェ'],
+          ['壽司', '寿司'], ['燒肉', '焼肉'], ['廣島燒', 'お好み焼き'], ['穴子飯', 'あなごめし']
+        ];
+        phraseMap.forEach(([zh, ja]) => { s = s.split(zh).join(ja); });
+
+        const charMap = {
+          '廣': '広', '嚴': '厳', '彌': '弥', '吳': '呉', '兒': '児', '國': '国', '縣': '県',
+          '區': '区', '鐵': '鉄', '觀': '観', '樂': '楽', '燒': '焼', '麵': '麺', '圓': '円',
+          '廳': '庁', '灣': '湾', '帶': '帯', '參': '参', '疊': '畳', '鄰': '隣', '樓': '楼',
+          '號': '号', '櫻': '桜', '濱': '浜', '淺': '浅', '澤': '沢', '邊': '辺', '豐': '豊',
+          '寶': '宝', '實': '実', '萬': '万', '與': '与', '條': '条', '舊': '旧', '總': '総',
+          '會': '会', '學': '学', '醫': '医', '體': '体', '寫': '写', '點': '点', '對': '対',
+          '畫': '画', '當': '当', '發': '発', '轉': '転', '輕': '軽', '站': '駅'
+        };
+        return s.replace(/[\u4e00-\u9fff]/g, ch => charMap[ch] || ch);
+      }
+
+      // 清理景點文字中的表情符號、郵遞區號、備註括號與動詞前綴
+      function cleanPlaceQuery(raw) {
+        let s = String(raw || '').trim();
+        if (!s) return '';
+        // 若貼入的是 Google Maps 網址，優先擷取 /place/地名/
+        const placeUrlMatch = s.match(/\/maps\/place\/([^/@?]+)/i);
+        if (placeUrlMatch) {
+          try { s = decodeURIComponent(placeUrlMatch[1]).replace(/\+/g, ' '); } catch (e) {}
+        } else if (/^https?:\/\//i.test(s)) {
+          return '';
+        }
+        s = s
+          .replace(/〒\s*\d{3}-?\d{4}/g, ' ')
+          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+          .replace(/^(早餐|午餐|晚餐|宵夜|下午茶|美食|景點|購物|住宿|交通|前往|抵達|入住|退房|取車|還車|散步|拍照|逛街|逛|搭船|搭車|搭乘|Check-?in|Check-?out)\s*[：:・\-–—\s]+/i, '')
+          .replace(/[（(【\[][^）)】\]]*[）)】\]]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return s;
+      }
+
+      // 直接從文字或 Google Maps 網址解析經緯度座標
+      function extractCoordsFromText(text) {
+        const s = String(text || '');
+        if (!s) return null;
+        const patterns = [
+          /@(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/,
+          /!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/,
+          /[?&](?:q|ll|query|destination)=(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/,
+          /(?:^|[^\d.])(\d{2}\.\d{4,})\s*[,，]\s*(\d{3}\.\d{4,})(?:[^\d.]|$)/
+        ];
+        for (const re of patterns) {
+          const m = s.match(re);
+          if (m) {
+            const lat = parseFloat(m[1]);
+            const lng = parseFloat(m[2]);
+            if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= 24 && lat <= 46 && lng >= 122 && lng <= 146) {
+              return { lat, lng };
+            }
           }
         }
         return null;
+      }
+
+      // 比對內建常見地標表（優先採用最長、最精確的關鍵字）
+      function matchKnownPlace(text) {
+        const rawLow = String(text || '').toLowerCase();
+        const jaLow = toJapanesePlaceQuery(text).toLowerCase();
+        if (!rawLow.trim()) return null;
+        let best = null;
+        let bestLen = 0;
+        for (const p of KNOWN_PLACES) {
+          for (const k of p.keys) {
+            const kl = k.toLowerCase();
+            if ((rawLow.includes(kl) || jaLow.includes(kl)) && kl.length > bestLen) {
+              best = { lat: p.lat, lng: p.lng };
+              bestLen = kl.length;
+            }
+          }
+        }
+        return best;
       }
 
       function showToast(msg) {
@@ -1028,6 +1153,7 @@
               note: htmlToPlainText(rawNoteHtml),
               noteHtml: rawNoteHtml,
               transitToNext: String((it && it.transitToNext) || '').trim(),
+              transitMode: ((it && it.transitMode === 'walking') || /走路|步行|🚶/.test(String((it && it.transitToNext) || ''))) ? 'walking' : 'driving',
               lat: Number.isFinite(lat) && lat !== 0 ? lat : (matched ? matched.lat : null),
               lng: Number.isFinite(lng) && lng !== 0 ? lng : (matched ? matched.lng : null)
             };
@@ -1038,51 +1164,41 @@
           };
         });
 
-        const expenses = toArraySafe(raw.expenses)
-          .filter(e => e && typeof e === 'object' && (e.title || e.amount))
-          .map((e, i) => ({
-            id: e.id || `exp_${Date.now()}_${i}`,
-            title: String(e.title || '消費項目').trim(),
-            category: EXPENSE_COLORS[e.category] ? e.category : '其他',
-            amount: Number(e.amount) || 0,
-            currency: CURRENCY_META[e.currency] ? e.currency : 'JPY',
-            dayIndex: Number.isFinite(Number(e.dayIndex)) ? Number(e.dayIndex) : 0,
-            note: String(e.note || '').trim(),
-            createdAt: Number(e.createdAt) || Date.now()
-          }));
+        const expenses = toArraySafe(raw.expenses).map((e, eIdx) => ({
+          id: (e && e.id) || `exp_${Date.now()}_${eIdx}`,
+          title: String((e && e.title) || '未命名消費').trim(),
+          category: EXPENSE_COLORS[e && e.category] ? e.category : '其他',
+          amount: Number(e && e.amount) || 0,
+          currency: CURRENCY_META[e && e.currency] ? e.currency : 'JPY',
+          dayIndex: Math.min(Math.max(Number(e && e.dayIndex) || 0, 0), Math.max(days.length - 1, 0)),
+          note: String((e && e.note) || '').trim(),
+          createdAt: Number(e && e.createdAt) || Date.now()
+        })).filter(e => e.amount > 0);
 
-        const checklist = toArraySafe(raw.checklist)
-          .filter(c => c && typeof c === 'object' && c.text)
-          .map((c, i) => ({
-            id: c.id || `chk_${Date.now()}_${i}`,
-            category: CHECKLIST_CATEGORIES.includes(c.category) ? c.category : '廣島倉敷行前確認',
-            text: String(c.text || '').trim(),
-            done: Boolean(c.done)
-          }));
+        const checklist = toArraySafe(raw.checklist).map((c, cIdx) => ({
+          id: (c && c.id) || `chk_${Date.now()}_${cIdx}`,
+          category: CHECKLIST_CATEGORIES.includes(c && c.category) ? c.category : CHECKLIST_CATEGORIES[0],
+          text: String((c && c.text) || '').trim(),
+          done: Boolean(c && c.done)
+        })).filter(c => c.text);
 
-        const hotels = toArraySafe(m.hotels)
-          .filter(h => typeof h === 'string' && h.trim() !== '')
-          .map(h => h.trim());
-
-        const validTheme = THEMES.some(t => t.id === raw.theme) ? raw.theme : 'warm';
-        const jpyRate = Number(raw.jpyRate) > 0 ? Number(raw.jpyRate) : 0.215;
-        const rates = {};
-        Object.keys(CURRENCY_META).forEach(code => {
-          const rVal = raw.rates && Number(raw.rates[code]);
-          rates[code] = (Number.isFinite(rVal) && rVal > 0) ? rVal : CURRENCY_META[code].toTwd;
-        });
-        rates.TWD = 1;
+        const jpyRate = Number(raw.jpyRate) > 0 ? Number(raw.jpyRate) : def.jpyRate;
+        const rates = Object.assign({}, def.rates, raw.rates && typeof raw.rates === 'object' ? raw.rates : {});
         rates.JPY = jpyRate;
+
+        const hotels = Array.isArray(m.hotels)
+          ? m.hotels.map(h => String(h || '').trim()).filter(Boolean)
+          : (typeof m.hotels === 'string' ? m.hotels.split('\n').map(s => s.trim()).filter(Boolean) : []);
 
         return {
           updatedAt: Number(raw.updatedAt) || 0,
-          theme: validTheme,
+          theme: THEMES.some(t => t.id === raw.theme) ? raw.theme : def.theme,
           customTextColor: typeof raw.customTextColor === 'string' ? raw.customTextColor : '',
           jpyRate,
           rates,
           ratesUpdatedAt: Number(raw.ratesUpdatedAt) || 0,
           activeDay: Math.min(Math.max(Number(raw.activeDay) || 0, 0), Math.max(days.length - 1, 0)),
-          infoExpanded: raw.infoExpanded !== false,
+          infoExpanded: typeof raw.infoExpanded === 'boolean' ? raw.infoExpanded : true,
           meta: {
             title: typeof m.title === 'string' && m.title.trim() ? m.title.trim() : def.meta.title,
             subtitle: typeof m.subtitle === 'string' && m.subtitle.trim() ? m.subtitle.trim() : def.meta.subtitle,
@@ -1699,44 +1815,196 @@
       }
 
       /* ---------------------------------------------------------
-         7. Google Maps 開車時間自動計算與路線連結
+         7. Google Maps 開車／走路時間自動計算與多重備援地標定位
          --------------------------------------------------------- */
       const geocodeCache = {};
 
+      async function fetchJsonFast(url, timeoutMs = 5500) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) return null;
+          return await res.json();
+        } catch (e) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function isJapanCoord(lat, lng) {
+        return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 24 && lat <= 46 && lng >= 122 && lng <= 146;
+      }
+
+      function isSetouchiRegion(lat, lng) {
+        return lat >= 32.8 && lat <= 35.8 && lng >= 130.8 && lng <= 135.6;
+      }
+
+      // 依序透過 Photon(OSM) → 日本國土地理院 GSI → Nominatim 查詢日本精確座標
+      async function geocodeSingleQuery(q) {
+        const query = String(q || '').trim();
+        if (!query || query.length < 2) return null;
+        if (geocodeCache[query] !== undefined) return geocodeCache[query];
+
+        // 1. Photon (Komoot / OSM)：支援中/日/英地標、餐廳、飯店，並偏向廣島・倉敷區域
+        const photonData = await fetchJsonFast(
+          `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=34.45&lon=133.1&limit=5`
+        );
+        if (photonData && Array.isArray(photonData.features) && photonData.features.length > 0) {
+          const validPts = photonData.features
+            .map(f => {
+              const coords = f && f.geometry && f.geometry.coordinates;
+              if (!Array.isArray(coords) || coords.length < 2) return null;
+              const lng = Number(coords[0]);
+              const lat = Number(coords[1]);
+              return isJapanCoord(lat, lng) ? { lat, lng } : null;
+            })
+            .filter(Boolean);
+          const pick = validPts.find(p => isSetouchiRegion(p.lat, p.lng)) || validPts[0];
+          if (pick) {
+            geocodeCache[query] = pick;
+            return pick;
+          }
+        }
+
+        // 2. 日本國土地理院 GSI 官方地理編碼 API（解析日本地址與日文地名極準、無頻率封鎖）
+        const jaQuery = toJapanesePlaceQuery(query);
+        const gsiData = await fetchJsonFast(
+          `https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(jaQuery)}`
+        );
+        if (Array.isArray(gsiData) && gsiData.length > 0) {
+          const validPts = gsiData
+            .map(f => {
+              const coords = f && f.geometry && f.geometry.coordinates;
+              if (!Array.isArray(coords) || coords.length < 2) return null;
+              const lng = Number(coords[0]);
+              const lat = Number(coords[1]);
+              return isJapanCoord(lat, lng) ? { lat, lng } : null;
+            })
+            .filter(Boolean);
+          const pick = validPts.find(p => isSetouchiRegion(p.lat, p.lng)) || validPts[0];
+          if (pick) {
+            geocodeCache[query] = pick;
+            return pick;
+          }
+        }
+
+        // 3. OpenStreetMap Nominatim 備援（不帶自訂 header 避免 CORS 預檢失敗，並鎖定日本區域）
+        const nomData = await fetchJsonFast(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=jp&viewbox=131.5,35.2,134.5,33.8&q=${encodeURIComponent(jaQuery)}`
+        );
+        if (Array.isArray(nomData) && nomData.length > 0) {
+          const validPts = nomData
+            .map(r => {
+              const lat = parseFloat(r.lat);
+              const lng = parseFloat(r.lon);
+              return isJapanCoord(lat, lng) ? { lat, lng } : null;
+            })
+            .filter(Boolean);
+          const pick = validPts.find(p => isSetouchiRegion(p.lat, p.lng)) || validPts[0];
+          if (pick) {
+            geocodeCache[query] = pick;
+            return pick;
+          }
+        }
+
+        geocodeCache[query] = null;
+        return null;
+      }
+
+      // 依當日其他站點推測區域提示（讓單打店名或景點名也能精準定位）
+      function inferRegionHint(item) {
+        const day = state.days[state.activeDay] || { items: [] };
+        const pool = `${item.location || ''} ${item.title || ''} ` +
+          (day.items || []).map(x => `${x.location || ''} ${x.title || ''}`).join(' ');
+        if (/倉敷|美觀|美観|兒島|児島/.test(pool)) return '倉敷';
+        if (/宮島|嚴島|厳島|彌山|弥山/.test(pool)) return '宮島';
+        if (/岡山|後樂園|後楽園/.test(pool)) return '岡山';
+        if (/尾道|千光寺/.test(pool)) return '尾道';
+        if (/岩國|岩国|錦帶橋|錦帯橋/.test(pool)) return '岩国';
+        return '広島';
+      }
+
       async function resolveStopCoords(item) {
         if (!item) return null;
-        if (Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
-          return { lat: item.lat, lng: item.lng };
-        }
-        const query = (item.location || item.title || '').trim();
-        if (!query) return null;
-
-        const known = matchKnownPlace(`${item.title} ${item.location}`);
-        if (known) {
-          item.lat = known.lat;
-          item.lng = known.lng;
-          return known;
-        }
-        if (geocodeCache[query]) {
-          item.lat = geocodeCache[query].lat;
-          item.lng = geocodeCache[query].lng;
-          return geocodeCache[query];
+        const existLat = Number(item.lat);
+        const existLng = Number(item.lng);
+        if (Number.isFinite(existLat) && Number.isFinite(existLng) && isJapanCoord(existLat, existLng)) {
+          return { lat: existLat, lng: existLng };
         }
 
-        try {
-          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=jp&q=${encodeURIComponent(query)}`;
-          const res = await fetch(url, { headers: { 'Accept-Language': 'zh-TW,ja,en' } });
-          if (res.ok) {
-            const arr = await res.json();
-            if (Array.isArray(arr) && arr[0]) {
-              const pt = { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon) };
-              geocodeCache[query] = pt;
-              item.lat = pt.lat;
-              item.lng = pt.lng;
-              return pt;
-            }
+        // 層級 0：檢查地點或標題是否直接帶有座標或 Google Maps 座標網址
+        const directCoords = extractCoordsFromText(`${item.location || ''} ${item.title || ''}`);
+        if (directCoords) {
+          item.lat = directCoords.lat;
+          item.lng = directCoords.lng;
+          return directCoords;
+        }
+
+        // 層級 1：建立多組候選查詢詞（清理後地點、日文化地點、清理後標題、日文化標題、加城市提示）
+        const rawLoc = String(item.location || '').trim();
+        const rawTitle = String(item.title || '').trim();
+        const cleanLoc = cleanPlaceQuery(rawLoc);
+        const cleanTitle = cleanPlaceQuery(rawTitle);
+
+        // 先試內建精準地標表（地點優先，再標題）
+        const knownLoc = cleanLoc ? matchKnownPlace(cleanLoc) : null;
+        if (knownLoc) {
+          item.lat = knownLoc.lat;
+          item.lng = knownLoc.lng;
+          return knownLoc;
+        }
+        const knownTitle = cleanTitle ? matchKnownPlace(cleanTitle) : null;
+        if (knownTitle) {
+          item.lat = knownTitle.lat;
+          item.lng = knownTitle.lng;
+          return knownTitle;
+        }
+
+        // 層級 2：線上多重地理編碼（Photon + 日本 GSI + Nominatim）
+        const regionHint = inferRegionHint(item);
+        const queries = [];
+        const pushQ = (q) => {
+          const trimmed = String(q || '').trim();
+          if (trimmed && trimmed.length >= 2 && !queries.includes(trimmed)) queries.push(trimmed);
+        };
+
+        if (cleanLoc) {
+          pushQ(cleanLoc);
+          pushQ(toJapanesePlaceQuery(cleanLoc));
+          // 若地點是完整日本地址，也拆出町名以前做備援（例如去掉門牌樓層）
+          const addrPrefix = toJapanesePlaceQuery(cleanLoc).replace(/[0-9０-９\-－ー丁目番地号]+.*$/, '').trim();
+          if (addrPrefix && addrPrefix.length >= 4) pushQ(addrPrefix);
+        }
+        if (cleanTitle) {
+          pushQ(cleanTitle);
+          pushQ(toJapanesePlaceQuery(cleanTitle));
+          if (!/広島|廣島|倉敷|岡山|宮島|尾道|岩国|岩國|呉|吳|福山/.test(cleanTitle)) {
+            pushQ(`${regionHint} ${toJapanesePlaceQuery(cleanTitle)}`);
           }
-        } catch (e) {}
+        }
+        // 拆解以空白、斜線、＆、＋分隔的複合行程名稱（例如「原爆圓頂 & 和平公園」）
+        const splitTokens = `${cleanLoc} ${cleanTitle}`
+          .split(/[&＆+＋/／、,，|｜→➔]+/)
+          .map(t => t.trim())
+          .filter(t => t.length >= 2);
+        splitTokens.forEach(tok => {
+          pushQ(toJapanesePlaceQuery(tok));
+          if (!/広島|廣島|倉敷|岡山|宮島|尾道/.test(tok)) {
+            pushQ(`${regionHint} ${toJapanesePlaceQuery(tok)}`);
+          }
+        });
+
+        for (const q of queries.slice(0, 7)) {
+          const pt = await geocodeSingleQuery(q);
+          if (pt) {
+            item.lat = pt.lat;
+            item.lng = pt.lng;
+            return pt;
+          }
+        }
+
         return null;
       }
 
@@ -1749,48 +2017,103 @@
         return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
       }
 
-      function formatDurationLabel(mins, km) {
+      function formatDurationLabel(mins, km, mode = 'driving') {
         const m = Math.max(1, Math.round(mins));
-        const distText = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+        const distText = km < 1 ? `${Math.max(10, Math.round(km * 1000))} m` : `${km.toFixed(1)} km`;
+        const prefix = mode === 'walking' ? '🚶 走路' : '🚗 開車';
         if (m >= 60) {
           const h = Math.floor(m / 60);
           const rem = m % 60;
-          return `🚗 開車 · 約 ${h} 小時 ${rem > 0 ? rem + ' 分鐘' : ''} (${distText})`.replace(/\s+/g, ' ');
+          return `${prefix} · 約 ${h} 小時 ${rem > 0 ? rem + ' 分鐘' : ''} (${distText})`.replace(/\s+/g, ' ');
         }
-        return `🚗 開車 · 約 ${m} 分鐘 (${distText})`;
+        return `${prefix} · 約 ${m} 分鐘 (${distText})`;
       }
 
-      async function calculateDrivingBetween(itemA, itemB) {
+      async function calculateTransitDetailed(itemA, itemB, mode = 'driving') {
         const ptA = await resolveStopCoords(itemA);
+        if (!ptA) return { text: null, missingStop: itemA.title || itemA.location || '起點' };
         const ptB = await resolveStopCoords(itemB);
-        if (!ptA || !ptB) return null;
+        if (!ptB) return { text: null, missingStop: itemB.title || itemB.location || '終點' };
 
-        // 優先使用 OSRM 實際道路網計算開車時間與公里數
-        try {
-          const url = `https://router.project-osrm.org/route/v1/driving/${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}?overview=false`;
-          const res = await fetch(url);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.routes && data.routes[0]) {
-              const durMin = data.routes[0].duration / 60;
-              const distKm = data.routes[0].distance / 1000;
-              return formatDurationLabel(durMin, distKm);
-            }
-          }
-        } catch (e) {}
-
-        // 離線備援：以日本實際道路係數 (1.28x) 與平均時速估算
         const straight = haversineKm(ptA, ptB);
+        if (straight < 0.03) {
+          return {
+            text: mode === 'walking' ? '🚶 走路 · 約 1 分鐘 (鄰近)' : '🚗 開車 · 約 1 分鐘 (鄰近)',
+            missingStop: null
+          };
+        }
+
+        if (mode === 'walking') {
+          // 1. 優先使用 OSM 專屬步行路網計算實際步道距離與走路時間（附 5 秒逾時保護）
+          const footData = await fetchJsonFast(
+            `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}?overview=false`,
+            5000
+          );
+          if (footData && footData.routes && footData.routes[0]) {
+            const distKm = footData.routes[0].distance / 1000;
+            const rawMin = footData.routes[0].duration / 60;
+            const estMin = Math.max(1, (distKm / 4.5) * 60);
+            const finalMin = (rawMin > estMin * 0.6 && rawMin < estMin * 1.6) ? rawMin : estMin;
+            return { text: formatDurationLabel(finalMin, distKm, 'walking'), missingStop: null };
+          }
+
+          // 2. 備援：以 OSRM 實際道路距離搭配 Google Maps 步行時速 4.5 km/h 計算
+          const roadData = await fetchJsonFast(
+            `https://router.project-osrm.org/route/v1/driving/${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}?overview=false`,
+            5000
+          );
+          if (roadData && roadData.routes && roadData.routes[0]) {
+            const distKm = roadData.routes[0].distance / 1000;
+            const walkMin = (distKm / 4.5) * 60 + 1;
+            return { text: formatDurationLabel(walkMin, distKm, 'walking'), missingStop: null };
+          }
+
+          // 3. 離線備援：直線距離係數 1.22x 與步行時速 4.5 km/h 估算
+          const walkKm = Math.max(0.05, straight * 1.22);
+          const estMin = (walkKm / 4.5) * 60 + 1;
+          return { text: formatDurationLabel(estMin, walkKm, 'walking'), missingStop: null };
+        }
+
+        // 開車模式：優先使用 OSRM 實際道路網計算開車時間與公里數
+        const driveData = await fetchJsonFast(
+          `https://router.project-osrm.org/route/v1/driving/${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}?overview=false`,
+          5000
+        );
+        if (driveData && driveData.routes && driveData.routes[0]) {
+          const durMin = driveData.routes[0].duration / 60;
+          const distKm = driveData.routes[0].distance / 1000;
+          return { text: formatDurationLabel(durMin, distKm, 'driving'), missingStop: null };
+        }
+
+        // 開車離線備援：以日本實際道路係數 (1.28x) 與平均時速估算
         const roadKm = Math.max(0.2, straight * 1.28);
         const speedKmh = roadKm > 25 ? 62 : (roadKm > 8 ? 38 : 26);
         const estMin = (roadKm / speedKmh) * 60 + 2;
-        return formatDurationLabel(estMin, roadKm);
+        return { text: formatDurationLabel(estMin, roadKm, 'driving'), missingStop: null };
+      }
+
+      async function calculateTransitBetween(itemA, itemB, mode = 'driving') {
+        const res = await calculateTransitDetailed(itemA, itemB, mode);
+        return res.text;
+      }
+
+      async function calculateDrivingBetween(itemA, itemB) {
+        return calculateTransitBetween(itemA, itemB, 'driving');
+      }
+
+      async function calculateWalkingBetween(itemA, itemB) {
+        return calculateTransitBetween(itemA, itemB, 'walking');
+      }
+
+      function getGoogleMapsRouteUrl(itemA, itemB, mode = 'driving') {
+        const o = (itemA.location || itemA.title || '').trim();
+        const d = (itemB.location || itemB.title || '').trim();
+        const travelmode = mode === 'walking' ? 'walking' : 'driving';
+        return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o + ' Japan')}&destination=${encodeURIComponent(d + ' Japan')}&travelmode=${travelmode}`;
       }
 
       function getGoogleMapsDrivingUrl(itemA, itemB) {
-        const o = (itemA.location || itemA.title || '').trim();
-        const d = (itemB.location || itemB.title || '').trim();
-        return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o + ' Japan')}&destination=${encodeURIComponent(d + ' Japan')}&travelmode=driving`;
+        return getGoogleMapsRouteUrl(itemA, itemB, 'driving');
       }
 
       /* ---------------------------------------------------------
@@ -2030,35 +2353,50 @@
 
               <!-- 局部選字調色筆記區 -->
               <div class="bg-subtle rounded-xl p-2.5 border border-card space-y-1.5">
-                <div class="flex items-center gap-1.5 flex-wrap pb-1 border-b border-card/70">
+                <div class="flex items-center gap-1.5 flex-wrap pb-1.5 border-b border-card">
                   ${toolbarHtml}
                 </div>
                 <div
                   contenteditable="true"
-                  class="note-rich-editor card-note-editor text-xs text-main"
+                  class="card-note-editor note-rich-editor text-xs text-main"
                   data-item-id="${escapeHtml(item.id)}"
-                  data-placeholder="點擊輸入筆記（反白選取幾個字再點上方色票可局部上色）..."
+                  data-placeholder="點擊輸入筆記（反白選取文字後點上方色票可局部上色）..."
                 >${item.noteHtml || ''}</div>
               </div>
             </article>
           `;
 
-          // 兩站之間的 Google Maps 開車時間膠囊
+          // 兩站之間的 Google Maps 開車／走路時間膠囊
           if (idx < day.items.length - 1) {
             const nextItem = day.items[idx + 1];
-            const routeUrl = getGoogleMapsDrivingUrl(item, nextItem);
+            const mode = (item.transitMode === 'walking' || /走路|步行|🚶/.test(item.transitToNext || '')) ? 'walking' : 'driving';
+            const routeUrl = getGoogleMapsRouteUrl(item, nextItem, mode);
             const hasTransit = Boolean(item.transitToNext);
+            const switchMode = mode === 'walking' ? 'driving' : 'walking';
+            const switchLabel = switchMode === 'walking' ? '🚶 改走路' : '🚗 改開車';
             html += `
-              <div class="flex items-center justify-center gap-1.5 py-0.5">
-                <button type="button" data-action="auto-calc-transit" data-idx="${idx}" class="text-[11px] font-bold px-3 py-1.5 rounded-full border transition active:scale-95 ${
-                  hasTransit
-                    ? 'bg-theme-tint text-theme-primary border-theme'
-                    : 'card-minimal text-muted hover:text-theme-primary'
-                }">
-                  ${hasTransit ? escapeHtml(item.transitToNext) : '⏱️ 點擊自動計算 Google 開車時間'}
-                </button>
-                <button type="button" data-action="edit-transit" data-idx="${idx}" title="手動微調車程文字" class="w-7 h-7 rounded-full card-minimal text-[11px] flex items-center justify-center active:scale-90 transition">✏️</button>
-                <a href="${routeUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full card-minimal text-main active:scale-95 transition">🗺️ 查路線</a>
+              <div class="flex items-center justify-center gap-1.5 py-0.5 flex-wrap">
+                ${hasTransit ? `
+                  <button type="button" data-action="auto-calc-transit" data-mode="${mode}" data-idx="${idx}" title="點擊重新計算" class="text-[11px] font-bold px-3 py-1.5 rounded-full border transition active:scale-95 ${
+                    mode === 'walking'
+                      ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/35'
+                      : 'bg-theme-tint text-theme-primary border-theme'
+                  }">
+                    ${escapeHtml(item.transitToNext)}
+                  </button>
+                  <button type="button" data-action="auto-calc-transit" data-mode="${switchMode}" data-idx="${idx}" title="切換為${switchMode === 'walking' ? '走路' : '開車'}計算" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full card-minimal text-muted hover:text-theme-primary active:scale-95 transition">
+                    ${switchLabel}
+                  </button>
+                ` : `
+                  <button type="button" data-action="auto-calc-transit" data-mode="driving" data-idx="${idx}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full card-minimal text-muted hover:text-theme-primary active:scale-95 transition">
+                    🚗 算開車時間
+                  </button>
+                  <button type="button" data-action="auto-calc-transit" data-mode="walking" data-idx="${idx}" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full card-minimal text-muted hover:text-emerald-500 active:scale-95 transition">
+                    🚶 算走路時間
+                  </button>
+                `}
+                <button type="button" data-action="edit-transit" data-idx="${idx}" title="手動微調移動時間" class="w-7 h-7 rounded-full card-minimal text-[11px] flex items-center justify-center active:scale-90 transition">✏️</button>
+                <a href="${routeUrl}" target="_blank" rel="noopener" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full card-minimal text-main active:scale-95 transition">🗺️ ${mode === 'walking' ? '步行路線' : '開車路線'}</a>
               </div>
             `;
           }
@@ -2306,12 +2644,14 @@
         document.getElementById('activity-modal').classList.add('hidden');
       }
 
-      // 車程時間微調彈窗
+      // 車程與步行時間微調彈窗
       let transitEditIdx = -1;
+      let transitEditMode = 'driving';
       function openTransitModal(idx) {
         const items = state.days[state.activeDay].items;
         if (!items[idx] || !items[idx + 1]) return;
         transitEditIdx = idx;
+        transitEditMode = (items[idx].transitMode === 'walking' || /走路|步行|🚶/.test(items[idx].transitToNext || '')) ? 'walking' : 'driving';
         document.getElementById('transit-route-label').textContent =
           `${items[idx].title} ➔ ${items[idx + 1].title}`;
         document.getElementById('transit-input').value = items[idx].transitToNext || '';
@@ -2487,20 +2827,68 @@
           btn.disabled = true;
           btn.textContent = '⏳ 計算開車中...';
           let updated = 0;
+          const failedNames = new Set();
           try {
             for (let i = 0; i < items.length - 1; i++) {
-              const res = await calculateDrivingBetween(items[i], items[i + 1]);
-              if (res) {
-                items[i].transitToNext = res;
+              const res = await calculateTransitDetailed(items[i], items[i + 1], 'driving');
+              if (res.text) {
+                items[i].transitToNext = res.text;
+                items[i].transitMode = 'driving';
                 updated++;
+              } else if (res.missingStop) {
+                failedNames.add(res.missingStop);
               }
             }
             renderTimeline();
             await saveState(true, '自動計算今日開車時間');
-            showToast(updated > 0 ? `🚗 已自動算完 ${updated} 段開車時間！` : '⚠️ 無法定位地點，請在行程填入明確地點名稱');
+            if (updated > 0 && failedNames.size === 0) {
+              showToast(`🚗 已自動算完 ${updated} 段開車時間！`);
+            } else if (updated > 0) {
+              showToast(`🚗 已算完 ${updated} 段；找不到地標：${Array.from(failedNames).slice(0, 2).join('、')}`);
+            } else {
+              showToast(`⚠️ 找不到「${Array.from(failedNames).slice(0, 2).join('、')}」的地標，請補上日本地址或地標名`);
+            }
           } finally {
             btn.disabled = false;
-            btn.textContent = '🚗 算今日車程';
+            btn.textContent = '🚗 算今日開車';
+          }
+        });
+
+        // 一鍵自動計算今日全部站點走路時間
+        document.getElementById('calc-all-walk-btn').addEventListener('click', async () => {
+          const items = state.days[state.activeDay].items;
+          if (items.length < 2) {
+            showToast('至少需要 2 個行程才能計算步行時間喔！');
+            return;
+          }
+          const btn = document.getElementById('calc-all-walk-btn');
+          btn.disabled = true;
+          btn.textContent = '⏳ 計算走路中...';
+          let updated = 0;
+          const failedNames = new Set();
+          try {
+            for (let i = 0; i < items.length - 1; i++) {
+              const res = await calculateTransitDetailed(items[i], items[i + 1], 'walking');
+              if (res.text) {
+                items[i].transitToNext = res.text;
+                items[i].transitMode = 'walking';
+                updated++;
+              } else if (res.missingStop) {
+                failedNames.add(res.missingStop);
+              }
+            }
+            renderTimeline();
+            await saveState(true, '自動計算今日走路時間');
+            if (updated > 0 && failedNames.size === 0) {
+              showToast(`🚶 已自動算完 ${updated} 段走路時間！`);
+            } else if (updated > 0) {
+              showToast(`🚶 已算完 ${updated} 段；找不到地標：${Array.from(failedNames).slice(0, 2).join('、')}`);
+            } else {
+              showToast(`⚠️ 找不到「${Array.from(failedNames).slice(0, 2).join('、')}」的地標，請補上日本地址或地標名`);
+            }
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '🚶 算今日走路';
           }
         });
 
@@ -2563,17 +2951,19 @@
             });
           } else if (action === 'auto-calc-transit') {
             if (!items[idx] || !items[idx + 1]) return;
+            const mode = actionEl.dataset.mode === 'walking' ? 'walking' : 'driving';
             const origText = actionEl.textContent;
-            actionEl.textContent = '⏳ 計算開車時間中...';
-            const res = await calculateDrivingBetween(items[idx], items[idx + 1]);
-            if (res) {
-              items[idx].transitToNext = res;
+            actionEl.textContent = mode === 'walking' ? '⏳ 計算走路中...' : '⏳ 計算開車中...';
+            const res = await calculateTransitDetailed(items[idx], items[idx + 1], mode);
+            if (res.text) {
+              items[idx].transitToNext = res.text;
+              items[idx].transitMode = mode;
               renderTimeline();
-              saveState(true, '自動計算站間開車時間');
-              showToast('✅ ' + res);
+              saveState(true, mode === 'walking' ? '自動計算站間走路時間' : '自動計算站間開車時間');
+              showToast('✅ ' + res.text);
             } else {
               actionEl.textContent = origText;
-              showToast('⚠️ 找不到地點座標，請先補上地點或點 ✏️ 手動填寫');
+              showToast(`⚠️ 找不到「${res.missingStop || '地點'}」座標，可貼上 Google 地圖網址或補上地址`);
             }
           } else if (action === 'edit-transit') {
             openTransitModal(idx);
@@ -2638,7 +3028,7 @@
           const location = document.getElementById('act-location').value.trim();
           const noteHtml = sanitizeNoteHtml(modalEditor.innerHTML);
           const note = htmlToPlainText(noteHtml);
-          const matched = matchKnownPlace(`${title} ${location}`);
+          const matched = extractCoordsFromText(`${location} ${title}`) || matchKnownPlace(`${location} ${title}`);
 
           const items = state.days[state.activeDay].items;
           if (editingIdx >= 0 && items[editingIdx]) {
@@ -2654,37 +3044,56 @@
               id: 'act_' + Date.now(),
               time, category, title, location, note, noteHtml,
               transitToNext: '',
+              transitMode: 'driving',
               lat: matched ? matched.lat : null,
               lng: matched ? matched.lng : null
             });
           }
-          closeActivityModal();
+          items.sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
           renderTimeline();
+          closeActivityModal();
           await saveState(true, editingIdx >= 0 ? '編輯行程' : '新增行程');
-          showToast(editingIdx >= 0 ? '✅ 已更新行程' : '✅ 已新增行程並同步雲端');
+          showToast(editingIdx >= 0 ? '✅ 已更新行程並同步雲端' : '✅ 已新增行程並同步雲端');
         });
 
-        // 彈窗 2：車程手動微調與重算
+        // 彈窗 2：車程與步行時間手動微調與重算
         document.getElementById('close-transit-modal').addEventListener('click', closeTransitModal);
         document.getElementById('transit-auto-calc-btn').addEventListener('click', async () => {
           const items = state.days[state.activeDay].items;
           const btn = document.getElementById('transit-auto-calc-btn');
           btn.textContent = '⏳ 計算中...';
-          const res = await calculateDrivingBetween(items[transitEditIdx], items[transitEditIdx + 1]);
-          btn.textContent = '🚗 自動重算開車';
-          if (res) {
-            document.getElementById('transit-input').value = res;
+          const res = await calculateTransitDetailed(items[transitEditIdx], items[transitEditIdx + 1], 'driving');
+          btn.textContent = '🚗 自動算開車';
+          if (res.text) {
+            transitEditMode = 'driving';
+            document.getElementById('transit-input').value = res.text;
             showToast('✅ 已算出最新開車時間');
           } else {
-            showToast('⚠️ 無法自動定位，請手動輸入');
+            showToast(`⚠️ 找不到「${res.missingStop || '地點'}」座標，請先補上地點或手動輸入`);
+          }
+        });
+        document.getElementById('transit-auto-walk-btn').addEventListener('click', async () => {
+          const items = state.days[state.activeDay].items;
+          const btn = document.getElementById('transit-auto-walk-btn');
+          btn.textContent = '⏳ 計算中...';
+          const res = await calculateTransitDetailed(items[transitEditIdx], items[transitEditIdx + 1], 'walking');
+          btn.textContent = '🚶 自動算走路';
+          if (res.text) {
+            transitEditMode = 'walking';
+            document.getElementById('transit-input').value = res.text;
+            showToast('✅ 已算出最新走路時間');
+          } else {
+            showToast(`⚠️ 找不到「${res.missingStop || '地點'}」座標，請先補上地點或手動輸入`);
           }
         });
         document.getElementById('transit-save-btn').addEventListener('click', () => {
           const items = state.days[state.activeDay].items;
           if (items[transitEditIdx]) {
-            items[transitEditIdx].transitToNext = document.getElementById('transit-input').value.trim();
+            const val = document.getElementById('transit-input').value.trim();
+            items[transitEditIdx].transitToNext = val;
+            items[transitEditIdx].transitMode = /走路|步行|🚶/.test(val) ? 'walking' : (/開車|🚗/.test(val) ? 'driving' : transitEditMode);
             renderTimeline();
-            saveState(true, '更新車程時間');
+            saveState(true, '更新移動時間');
           }
           closeTransitModal();
         });
