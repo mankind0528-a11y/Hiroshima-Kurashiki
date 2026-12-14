@@ -259,9 +259,6 @@
             <h1 id="display-title" class="text-xl font-extrabold tracking-tight text-main leading-snug">廣島・倉敷 6天5夜之旅</h1>
             <p id="display-subtitle" class="text-xs text-muted mt-0.5">雙人即時同步專屬行程手冊</p>
           </div>
-          <button type="button" id="open-recovery-shortcut-btn" class="shrink-0 text-[11px] font-bold bg-subtle text-main border border-card px-2.5 py-1.5 rounded-xl active:scale-95 transition">
-            ⏪ 回復排程
-          </button>
         </div>
       </div>
 
@@ -2515,14 +2512,6 @@
         // 頂部 🔄 立即拉取
         document.getElementById('top-pull-btn').addEventListener('click', () => {
           CloudSync.pull(true);
-        });
-
-        // 首頁「⏪ 回復排程」捷徑
-        document.getElementById('open-recovery-shortcut-btn').addEventListener('click', () => {
-          switchTab('settings');
-          const recCard = document.getElementById('recovery-card');
-          if (recCard) recCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          scanRecoveryHistory();
         });
 
         // 航班與旅宿收合切換 / 快速編輯跳轉
