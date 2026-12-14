@@ -167,9 +167,31 @@
     /* 地圖容器 */
     #leaflet-map {
       width: 100%;
-      height: 270px;
+      height: 290px;
       border-radius: 14px;
       z-index: 1;
+    }
+
+    /* 地圖編號圖釘樣式 */
+    .map-num-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background-color: var(--theme-primary);
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: 'Inter', sans-serif;
+    }
+    .map-num-pin.is-active {
+      transform: scale(1.2);
+      background-color: #dc2626;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
     }
 
     /* 底部導覽列 */
@@ -312,117 +334,127 @@
         </div>
       </div>
 
-      <!-- 雙模式互動地圖區塊（預設收合，點「🗺️ 地圖」展開） -->
-      <div id="map-panel" class="hidden card-minimal rounded-2xl p-3 space-y-2.5">
+      <!-- 當日行程時間軸卡片列表 -->
+      <div id="timeline-list" class="space-y-2.5"></div>
+
+      <!-- 行程頁最下方：今日所有地點地圖標示（預設展開顯示） -->
+      <div id="map-panel" class="card-minimal rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-main flex items-center gap-1.5">
+              <span>📍</span>
+              <span>今日所有地點地圖標示</span>
+            </h3>
+            <p id="map-panel-subtitle" class="text-[11px] text-muted mt-0.5">顯示當天全部景點編號與路線串聯</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="map-relocate-btn" title="重新定位今日尚未標記的地點" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-subtle text-main border border-card active:scale-95 transition">
+              🔄 定位
+            </button>
+            <a id="open-day-gmap-link" href="#" target="_blank" rel="noopener" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-theme-tint text-theme-primary border border-theme active:scale-95 transition">
+              開啟導航 ↗
+            </a>
+          </div>
+        </div>
+
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             <button type="button" id="map-mode-leaflet" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-theme-primary text-white">互動標記地圖</button>
-            <button type="button" id="map-mode-gmap" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-subtle text-muted">Google 地圖路線</button>
+            <button type="button" id="map-mode-gmap" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-subtle text-muted">Google 地圖預覽</button>
           </div>
-          <a id="open-day-gmap-link" href="#" target="_blank" rel="noopener" class="text-[11px] font-bold text-theme-primary underline">開啟完整導航 ↗</a>
+          <span id="map-pin-count" class="text-[10px] font-mono text-muted"></span>
         </div>
+
         <div id="leaflet-map"></div>
         <div id="gmap-embed-wrap" class="hidden rounded-xl overflow-hidden border border-card">
-          <iframe id="gmap-iframe" class="w-full h-[270px] border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <iframe id="gmap-iframe" class="w-full h-[290px] border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
-      </div>
 
-      <!-- 當日行程時間軸卡片列表 -->
-      <div id="timeline-list" class="space-y-2.5"></div>
+        <!-- 今日所有地點快速定位標籤列 -->
+        <div id="map-stops-pills" class="flex items-center gap-1.5 flex-wrap pt-0.5"></div>
+      </div>
     </section>
 
     <!-- =======================================================
-         分頁 2：💴 記帳與日圓匯率 (tab-expenses)
-         （日圓匯率置頂，手動輸入一次自動儲存同步；保留 💰 總共與分類佔比）
+         分頁 2：💴 旅費記帳與日圓匯率 (tab-expenses)
          ======================================================= -->
     <section id="tab-expenses" class="hidden space-y-3.5">
-      <!-- 置頂：日圓匯率設定與換算卡（只需填寫一次匯率即自動儲存同步） -->
+      <!-- 1. 日圓匯率置頂卡片（輸入一次即自動儲存同步） -->
       <div class="card-minimal rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div>
-            <h2 class="text-sm font-extrabold text-main">💱 日圓匯率換算</h2>
-            <p class="text-[10px] text-muted mt-0.5">輸入一次匯率即自動儲存並同步至雲端與記帳</p>
-          </div>
-          <div class="flex items-center gap-1.5 bg-theme-tint border border-theme rounded-xl px-2.5 py-1.5">
-            <label for="jpy-rate-input" class="text-[11px] font-bold text-theme-primary whitespace-nowrap">1 JPY =</label>
-            <input type="number" step="0.0001" inputmode="decimal" id="jpy-rate-input" value="0.215" class="w-16 text-center text-xs font-mono font-extrabold bg-white/90 border border-theme rounded-lg px-1.5 py-0.5 focus:outline-none" />
-            <span class="text-[11px] font-bold text-theme-primary">TWD</span>
+          <h2 class="text-sm font-extrabold text-main">💱 日圓即時換算</h2>
+          <div class="flex items-center gap-1.5 text-[11px] font-mono bg-subtle border border-card px-2.5 py-1 rounded-xl">
+            <span class="text-muted">1 JPY =</span>
+            <input type="number" id="jpy-rate-input" step="0.001" min="0.01" value="0.215" class="w-16 text-center font-bold bg-transparent focus:outline-none text-theme-primary" />
+            <span class="text-muted">TWD</span>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label for="conv-jpy" class="block text-[10px] font-semibold text-muted mb-1">🇯🇵 日圓 (JPY ¥)</label>
-            <input type="number" inputmode="decimal" id="conv-jpy" placeholder="輸入日圓" class="w-full text-sm font-mono font-bold bg-subtle border border-card rounded-xl px-3 py-2 focus:outline-none" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-subtle border border-card rounded-xl p-2.5">
+            <label for="conv-jpy" class="block text-[10px] font-bold text-muted mb-1">🇯🇵 日圓 (JPY ¥)</label>
+            <input type="number" id="conv-jpy" inputmode="decimal" placeholder="輸入日圓..." class="w-full text-sm font-mono font-bold bg-transparent focus:outline-none text-main" />
           </div>
-          <div>
-            <label for="conv-twd" class="block text-[10px] font-semibold text-muted mb-1">🇹🇼 台幣 (TWD NT$)</label>
-            <input type="number" inputmode="decimal" id="conv-twd" placeholder="自動換算台幣" class="w-full text-sm font-mono font-bold bg-subtle border border-card rounded-xl px-3 py-2 focus:outline-none" />
+          <div class="bg-subtle border border-card rounded-xl p-2.5">
+            <label for="conv-twd" class="block text-[10px] font-bold text-muted mb-1">🇹🇼 台幣 (TWD NT$)</label>
+            <input type="number" id="conv-twd" inputmode="decimal" placeholder="自動換算台幣..." class="w-full text-sm font-mono font-bold bg-transparent focus:outline-none text-theme-primary" />
           </div>
         </div>
       </div>
 
-      <!-- 總支出統計卡（含 💰 總共 與分類佔比） -->
+      <!-- 2. 旅費總共統計卡片（僅保留 💰 總共與分類佔比） -->
       <div class="card-minimal rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="text-sm font-extrabold text-main">💴 旅費記帳總覽</h2>
-          <span id="expense-rate-badge" class="text-[11px] font-mono bg-subtle text-muted px-2.5 py-0.5 rounded-full border border-card">1 JPY ≈ 0.215 TWD</span>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-main">💰 旅費總支出</h3>
+          <span id="expense-rate-badge" class="text-[10px] font-mono bg-theme-tint text-theme-primary border border-theme px-2 py-0.5 rounded-full">1 JPY ≈ 0.215 TWD</span>
         </div>
 
-        <!-- 💰 總共 統計列 -->
-        <div class="bg-theme-tint border border-theme rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="bg-theme-tint border border-theme rounded-xl p-3.5 flex items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-bold text-theme-primary flex items-center gap-1.5">
-              <span>💰 總共</span>
-              <span id="expense-total-count" class="text-[10px] bg-white/70 dark:bg-black/20 px-2 py-0.5 rounded-full">0 筆</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-theme-primary">💰 總共</span>
+              <span id="expense-total-count" class="text-[10px] font-mono bg-white/70 dark:bg-black/20 text-main px-2 py-0.5 rounded-full">0 筆</span>
             </div>
-            <div id="expense-total-twd" class="text-2xl font-black text-main mt-1 tracking-tight">NT$ 0</div>
+            <div id="expense-total-jpy" class="text-xs font-mono text-muted mt-1">¥ 0</div>
           </div>
           <div class="text-right">
-            <div class="text-[11px] text-muted">折合日圓約</div>
-            <div id="expense-total-jpy" class="text-base font-extrabold text-theme-primary font-mono">¥ 0</div>
+            <div id="expense-total-twd" class="text-xl font-extrabold font-mono text-theme-primary">NT$ 0</div>
           </div>
         </div>
 
-        <!-- 消費分類佔比條 -->
-        <div id="expense-category-bars" class="space-y-1.5 pt-1"></div>
+        <div id="expense-category-bars" class="space-y-2 pt-1"></div>
       </div>
 
-      <!-- 新增消費表單（無付款人欄位，金額輸入寬敞好點） -->
+      <!-- 3. 新增消費紀錄（純金額與幣別，無付款人欄位） -->
       <div class="card-minimal rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-xs font-extrabold text-main">➕ 新增一筆消費</h3>
+        <h3 class="text-sm font-extrabold text-main">➕ 新增消費紀錄</h3>
+        <input type="text" id="exp-title" placeholder="項目名稱（例：廣島燒、嚴島神社門票）" class="w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
         <div class="grid grid-cols-3 gap-2">
-          <input type="text" id="exp-title" placeholder="項目名稱（如：牡蠣拉麵）" class="col-span-2 text-xs bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
-          <select id="exp-category" class="text-xs bg-subtle border border-card rounded-xl px-2 py-2.5 focus:outline-none">
-            <option value="餐飲">🍽️ 餐飲</option>
-            <option value="交通">🚗 交通</option>
-            <option value="購物">🛍️ 購物</option>
-            <option value="門票">🎫 門票</option>
-            <option value="住宿">🏨 住宿</option>
-            <option value="其他">📌 其他</option>
-          </select>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
-          <input type="number" id="exp-amount" inputmode="decimal" placeholder="輸入金額" class="col-span-2 text-xs font-mono bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
-          <select id="exp-currency" class="text-xs font-bold bg-subtle border border-card rounded-xl px-2 py-2.5 focus:outline-none">
+          <input type="number" id="exp-amount" inputmode="decimal" placeholder="金額" class="col-span-2 text-xs font-mono bg-subtle border border-card rounded-xl px-3 py-2.5 focus:outline-none" />
+          <select id="exp-currency" class="text-xs font-mono font-bold bg-subtle border border-card rounded-xl px-2.5 py-2.5 focus:outline-none">
             <option value="JPY">JPY ¥</option>
             <option value="TWD">TWD NT$</option>
           </select>
         </div>
-        <div class="grid grid-cols-3 gap-2">
-          <select id="exp-day" class="text-xs bg-subtle border border-card rounded-xl px-2 py-2 focus:outline-none"></select>
-          <input type="text" id="exp-note" placeholder="備註（選填）" class="col-span-2 text-xs bg-subtle border border-card rounded-xl px-3 py-2 focus:outline-none" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="exp-category" class="text-xs bg-subtle border border-card rounded-xl px-2.5 py-2.5 focus:outline-none">
+            <option value="餐飲">🍜 餐飲</option>
+            <option value="交通">🚃 交通</option>
+            <option value="購物">🛍️ 購物</option>
+            <option value="門票">🎟️ 門票</option>
+            <option value="住宿">🏨 住宿</option>
+            <option value="其他">📌 其他</option>
+          </select>
+          <select id="exp-day" class="text-xs bg-subtle border border-card rounded-xl px-2.5 py-2.5 focus:outline-none"></select>
         </div>
+        <input type="text" id="exp-note" placeholder="備註（選填）" class="w-full text-xs bg-subtle border border-card rounded-xl px-3 py-2 focus:outline-none" />
         <button type="button" id="add-expense-btn" class="w-full bg-theme-primary text-white text-xs font-bold py-2.5 rounded-xl shadow-sm active:scale-95 transition">
-          💾 新增消費紀錄
+          💾 新增這筆消費
         </button>
       </div>
 
-      <!-- 消費明細列表（無清空全部按鈕，僅保留單筆刪除） -->
+      <!-- 4. 消費明細列表（僅保留單筆刪除） -->
       <div class="card-minimal rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-extrabold text-main">🧾 消費明細</h3>
-          <span class="text-[11px] text-muted">依新增時間排序</span>
-        </div>
+        <h3 class="text-sm font-extrabold text-main">🧾 消費明細</h3>
         <div id="expense-list" class="space-y-2"></div>
       </div>
     </section>
@@ -711,72 +743,63 @@
       'use strict';
 
       /* ---------------------------------------------------------
-         1. 核心常數與預設設定（無任何原版範例景點／範例記帳）
+         1. 全域常數與設計設定
          --------------------------------------------------------- */
       const FIREBASE_PROJECT_ID = 'anwen-8b2fd';
-      const RTDB_BASES = [
-        'https://anwen-8b2fd-default-rtdb.firebaseio.com',
-        'https://anwen-8b2fd-default-rtdb.asia-southeast1.firebasedatabase.app'
-      ];
-      const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents`;
-
+      const RTDB_BASE_URL = `https://${FIREBASE_PROJECT_ID}-default-rtdb.firebaseio.com`;
+      const FIRESTORE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents`;
       const DEFAULT_TRIP_ID = 'hiroshima-kurashiki-2027';
-      const TRIP_ID_KEY = 'hk_trip_active_id_v7';
-      const STORAGE_PREFIX = 'hk_trip_state_v7_';
-      const UI_PREF_PREFIX = 'hk_trip_uipref_v7_';
-      const LOCAL_TS_PREFIX = 'hk_trip_ts_v7_';
-      const LOCAL_DIRTY_PREFIX = 'hk_trip_dirty_v7_';
-      const HISTORY_KEY = 'hk_trip_history_v7';
-      const SESSION_CLIENT_ID = 'cli_' + Math.random().toString(36).slice(2, 10);
-
+      const TRIP_ID_KEY = 'hk_trip_app_active_trip_id';
+      const LOCAL_STATE_PREFIX = 'hk_trip_app_v6_';
+      const UI_PREFS_PREFIX = 'hk_trip_app_ui_v6_';
+      const HISTORY_PREFIX = 'hk_trip_app_history_v6_';
       const WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
 
       const THEMES = [
-        { id: 'warm', name: '日系米白', dot: '#b45309', bg: '#f7f5f0' },
-        { id: 'matcha', name: '宇治抹茶', dot: '#3f6a47', bg: '#f4f7f2' },
-        { id: 'sakura', name: '微醺櫻粉', dot: '#be4d69', bg: '#fdf6f7' },
-        { id: 'setouchi', name: '瀨戶內藍', dot: '#0369a1', bg: '#f2f7fa' },
-        { id: 'slate-dark', name: '質感深灰', dot: '#f59e0b', bg: '#1e232b' },
-        { id: 'midnight', name: '深夜靜謐', dot: '#38bdf8', bg: '#0b1120' }
+        { id: 'warm', name: '暖沙職人', dot: '#b45309' },
+        { id: 'matcha', name: '京都抹茶', dot: '#3f6a47' },
+        { id: 'sakura', name: '尾道櫻粉', dot: '#be4d69' },
+        { id: 'setouchi', name: '瀨戶內海', dot: '#0369a1' },
+        { id: 'slate-dark', name: '炭黑琥珀', dot: '#f59e0b' },
+        { id: 'midnight', name: '深藍夜空', dot: '#38bdf8' }
       ];
 
       const CATEGORY_META = {
-        '景點': { emoji: '⛩️', cls: 'bg-amber-500/15 text-amber-600 border-amber-500/30' },
-        '美食': { emoji: '🍜', cls: 'bg-rose-500/15 text-rose-600 border-rose-500/30' },
-        '交通': { emoji: '🚗', cls: 'bg-sky-500/15 text-sky-600 border-sky-500/30' },
-        '購物': { emoji: '🛍️', cls: 'bg-purple-500/15 text-purple-600 border-purple-500/30' },
-        '住宿': { emoji: '🏨', cls: 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30' },
-        '其他': { emoji: '📌', cls: 'bg-stone-500/15 text-stone-500 border-stone-500/30' }
+        '景點': { emoji: '⛩️', cls: 'bg-amber-500/10 text-amber-700 border-amber-500/30' },
+        '美食': { emoji: '🍜', cls: 'bg-rose-500/10 text-rose-600 border-rose-500/30' },
+        '交通': { emoji: '🚗', cls: 'bg-sky-500/10 text-sky-600 border-sky-500/30' },
+        '購物': { emoji: '🛍️', cls: 'bg-fuchsia-500/10 text-fuchsia-600 border-fuchsia-500/30' },
+        '住宿': { emoji: '🏨', cls: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/30' },
+        '其他': { emoji: '📌', cls: 'bg-stone-500/10 text-stone-600 border-stone-500/30' }
       };
 
       const EXPENSE_COLORS = {
-        '餐飲': '#f43f5e',
-        '交通': '#0ea5e9',
-        '購物': '#a855f7',
-        '門票': '#f59e0b',
-        '住宿': '#10b981',
+        '餐飲': '#e11d48',
+        '交通': '#0284c7',
+        '購物': '#9333ea',
+        '門票': '#d97706',
+        '住宿': '#4f46e5',
         '其他': '#78716c'
       };
 
       const CURRENCY_META = {
-        JPY: { name: '日圓', symbol: '¥', flag: '🇯🇵', toTwd: 0.215, decimals: 0 },
-        TWD: { name: '新台幣', symbol: 'NT$', flag: '🇹🇼', toTwd: 1, decimals: 0 },
-        USD: { name: '美元', symbol: '$', flag: '🇺🇸', toTwd: 32.5, decimals: 2 },
-        KRW: { name: '韓元', symbol: '₩', flag: '🇰🇷', toTwd: 0.0235, decimals: 0 },
-        EUR: { name: '歐元', symbol: '€', flag: '🇪🇺', toTwd: 35.0, decimals: 2 },
-        HKD: { name: '港幣', symbol: 'HK$', flag: '🇭🇰', toTwd: 4.18, decimals: 2 },
-        CNY: { name: '人民幣', symbol: '¥', flag: '🇨🇳', toTwd: 4.48, decimals: 2 }
+        JPY: { symbol: '¥', decimals: 0, toTwd: 0.215 },
+        TWD: { symbol: 'NT$', decimals: 0, toTwd: 1 },
+        USD: { symbol: '$', decimals: 2, toTwd: 32.5 },
+        KRW: { symbol: '₩', decimals: 0, toTwd: 0.024 },
+        EUR: { symbol: '€', decimals: 2, toTwd: 35.0 },
+        HKD: { symbol: 'HK$', decimals: 2, toTwd: 4.15 },
+        CNY: { symbol: '¥', decimals: 2, toTwd: 4.5 }
       };
 
       const NOTE_COLOR_PRESETS = [
-        { color: '', label: '還原預設原色' },
-        { color: '#dc2626', label: '重點紅' },
-        { color: '#ea580c', label: '暖橘色' },
-        { color: '#ca8a04', label: '琥珀黃' },
-        { color: '#16a34a', label: '薄荷綠' },
-        { color: '#0284c7', label: '晴空藍' },
-        { color: '#db2777', label: '櫻花粉' },
-        { color: '#9333ea', label: '質感紫' }
+        { id: 'reset', label: '還原原色', hex: 'reset', dot: 'linear-gradient(135deg,#e5e7eb 45%,#ef4444 50%,#e5e7eb 55%)' },
+        { id: 'yellow', label: '亮黃重點', hex: '#d97706', dot: '#f59e0b' },
+        { id: 'orange', label: '暖橘標記', hex: '#ea580c', dot: '#f97316' },
+        { id: 'pink', label: '櫻花粉紅', hex: '#db2777', dot: '#ec4899' },
+        { id: 'blue', label: '晴空藍', hex: '#0284c7', dot: '#0ea5e9' },
+        { id: 'green', label: '薄荷綠', hex: '#059669', dot: '#10b981' },
+        { id: 'red', label: '重點紅', hex: '#dc2626', dot: '#ef4444' }
       ];
 
       const CHECKLIST_CATEGORIES = [
@@ -788,96 +811,95 @@
       ];
 
       const SUGGESTED_CHECKLIST_ITEMS = [
-        { category: '證件與票券', text: '護照（確認效期滿 6 個月以上）' },
-        { category: '證件與票券', text: 'Visit Japan Web 入境與海關 QR Code 截圖' },
-        { category: '證件與票券', text: '電子機票、飯店訂房確認單、旅遊平安險保單' },
-        { category: '證件與票券', text: '日幣現金、海外回饋信用卡（2 張以上備用）' },
-        { category: '交通與網路', text: '台灣駕照正本 ＋ 日本駕照譯本（自駕必備）' },
-        { category: '交通與網路', text: '日本 eSIM / SIM 卡或 Wi-Fi 機' },
-        { category: '交通與網路', text: 'ICOCA / Suica 交通卡（手機綁定或實體卡）' },
-        { category: '衣物與防曬', text: '夏季透氣服裝、好走耐走鞋、薄外套（室內冷氣用）' },
-        { category: '衣物與防曬', text: '防曬乳、太陽眼鏡、遮陽帽、晴雨兩用折疊傘' },
-        { category: '衣物與防曬', text: '個人盥洗用品、換洗衣物與收納袋' },
-        { category: '電子與常備品', text: '手機充電線、多孔豆腐頭、行動電源（務必手提上機）' },
-        { category: '電子與常備品', text: '常備藥品（腸胃藥、止痛藥、暈車藥、OK繃）' },
-        { category: '電子與常備品', text: '行李秤、備用摺疊購物袋（血拼退稅好用）' },
-        { category: '廣島倉敷行前確認', text: '查詢嚴島神社大鳥居乾潮／滿潮時間表' },
-        { category: '廣島倉敷行前確認', text: '確認倉敷川遊船與熱門餐廳營業／公休日' },
-        { category: '廣島倉敷行前確認', text: '確認機場接送、租車取還地點與營業時間' }
+        { category: '證件與票券', text: '護照（確認效期超過 6 個月）' },
+        { category: '證件與票券', text: '台灣駕照正本 ＋ 日文譯本（自駕必備）' },
+        { category: '證件與票券', text: 'Visit Japan Web 截圖 QR Code' },
+        { category: '證件與票券', text: '日圓現金、海外回饋信用卡、Suica / ICOCA' },
+        { category: '交通與網路', text: '日本 eSIM / SIM 卡或漫遊開通確認' },
+        { category: '交通與網路', text: '廣島機場／新幹線／租車預約確認信' },
+        { category: '交通與網路', text: '宮島渡輪與彌山纜車時刻確認' },
+        { category: '衣物與防曬', text: '夏季透氣衣物、好走運動鞋、薄外套' },
+        { category: '衣物與防曬', text: '防曬乳、太陽眼鏡、晴雨兩用折疊傘' },
+        { category: '衣物與防曬', text: '隨身小包、折疊購物袋（日本塑膠袋收費）' },
+        { category: '電子與常備品', text: '行動電源（限隨身手提上機）、充電線、多孔頭' },
+        { category: '電子與常備品', text: '個人常備藥（腸胃藥、止痛藥、暈車藥、OK繃）' },
+        { category: '電子與常備品', text: '牙刷牙膏、保養試用包、隱形眼鏡' },
+        { category: '廣島倉敷行前確認', text: '確認宮島嚴島神社每日乾潮／滿潮時間' },
+        { category: '廣島倉敷行前確認', text: '確認倉敷美觀川舟遊船現場購票時間（週一公休注意）' },
+        { category: '廣島倉敷行前確認', text: '確認住宿飯店 Check-in 時間與行李寄放服務' }
       ];
 
-      // 廣島・宮島・倉敷・岡山常見景點、飯店、餐廳與商圈座標表（加速開車／走路時間計算與地圖定位）
+      // 廣島・宮島・尾道・倉敷・岡山 50+ 熱門地標與車站座標庫（加速定位與步行/開車計算）
       const KNOWN_PLACES = [
-        // 機場與主要車站
         { keys: ['廣島機場', '広島空港', 'hiroshima airport'], lat: 34.4361, lng: 132.9194 },
-        { keys: ['廣島站', '廣島車站', '広島駅', 'hiroshima station', 'ekie', 'ekie廣島', '麗ちゃん'], lat: 34.3977, lng: 132.4754 },
-        { keys: ['廣島喜來登', '喜來登大飯店', 'sheraton grand hiroshima', 'シェラトン'], lat: 34.3987, lng: 132.4765 },
-        { keys: ['廣島格蘭比亞', '格蘭比亞大飯店', 'granvia hiroshima', 'グランヴィア広島'], lat: 34.3986, lng: 132.4748 },
-        { keys: ['廣島站南口', 'bic camera 廣島', '福屋廣島站前'], lat: 34.3965, lng: 132.4752 },
-        // 廣島市區景點・商圈・美食・飯店
-        { keys: ['原爆圓頂', '原爆ドーム', 'atomic bomb dome'], lat: 34.3955, lng: 132.4536 },
-        { keys: ['紙鶴塔', 'おりづるタワー', 'orizuru tower'], lat: 34.3953, lng: 132.4547 },
-        { keys: ['和平紀念公園', '平和記念公園', 'peace memorial park'], lat: 34.3929, lng: 132.4525 },
-        { keys: ['和平紀念資料館', '平和記念資料館', 'peace memorial museum'], lat: 34.3916, lng: 132.4521 },
+        { keys: ['廣島站', '廣島車站', '広島駅', 'hiroshima station'], lat: 34.3977, lng: 132.4753 },
+        { keys: ['原爆圓頂', '原爆巨蛋', '原爆ドーム', 'atomic bomb dome'], lat: 34.3955, lng: 132.4536 },
+        { keys: ['和平紀念公園', '廣島和平紀念公園', '平和記念公園'], lat: 34.3929, lng: 132.4525 },
+        { keys: ['和平紀念資料館', '平和記念資料館'], lat: 34.3916, lng: 132.4521 },
+        { keys: ['紙鶴塔', 'おりづるタワー', 'orizuru tower'], lat: 34.3956, lng: 132.4552 },
         { keys: ['廣島城', '広島城', 'hiroshima castle'], lat: 34.4027, lng: 132.4591 },
         { keys: ['縮景園', 'shukkeien'], lat: 34.4001, lng: 132.4675 },
-        { keys: ['廣島美術館', 'ひろしま美術館'], lat: 34.3991, lng: 132.4581 },
-        { keys: ['廣島縣立美術館', '広島県立美術館'], lat: 34.4003, lng: 132.4658 },
-        { keys: ['廣島現代美術館', '広島市現代美術館', '比治山'], lat: 34.3863, lng: 132.4730 },
-        { keys: ['紙屋町', '廣島sogo', 'sogo廣島', 'そごう広島', '麗嘉皇家', 'rihga royal'], lat: 34.3961, lng: 132.4569 },
-        { keys: ['廣島本通', '本通商店街', '本通', 'hondori'], lat: 34.3932, lng: 132.4576 },
-        { keys: ['廣島parco', 'parco廣島', '広島パルコ', '八丁堀', '唐吉訶德廣島', 'ドンキホーテ広島'], lat: 34.3928, lng: 132.4616 },
-        { keys: ['廣島燒村', 'お好み村', 'okonomimura', '新天地'], lat: 34.3917, lng: 132.4624 },
-        { keys: ['長田屋', 'お好み焼 長田屋'], lat: 34.3944, lng: 132.4545 },
-        { keys: ['みっちゃん', '八昌', '流川'], lat: 34.3915, lng: 132.4642 },
-        { keys: ['廣島希爾頓', 'hilton hiroshima', 'ヒルトン広島'], lat: 34.3883, lng: 132.4631 },
-        { keys: ['ana皇冠假日', 'ana crowne plaza hiroshima', '三井花園廣島'], lat: 34.3895, lng: 132.4557 },
-        { keys: ['廣島港', '宇品港', '宇品'], lat: 34.3526, lng: 132.4576 },
-        { keys: ['the outlets hiroshima', '廣島outlet', 'ジ アウトレット広島'], lat: 34.3908, lng: 132.3627 },
-        { keys: ['aeon mall 廣島府中', 'イオンモール広島府中'], lat: 34.3958, lng: 132.4987 },
-        // 宮島・廿日市
-        { keys: ['宮島口', '宮島口站', '宮島渡輪', '宮島口棧橋', '上野穴子飯', 'うえの', 'あなごめしうえの'], lat: 34.3125, lng: 132.3029 },
-        { keys: ['宮島棧橋', '宮島港', '宮島碼頭'], lat: 34.2995, lng: 132.3234 },
-        { keys: ['表參道商店街', '宮島表參道', '牡蠣屋', '紅葉堂', '揚もみじ', '伊都岐珈琲'], lat: 34.2981, lng: 132.3215 },
-        { keys: ['嚴島神社', '厳島神社', '大鳥居', '宮島', 'itsukushima'], lat: 34.2960, lng: 132.3198 },
-        { keys: ['千疊閣', '豊国神社', '五重塔'], lat: 34.2966, lng: 132.3210 },
-        { keys: ['大聖院', 'daishoin'], lat: 34.2916, lng: 132.3190 },
-        { keys: ['宮島水族館', 'みやじマリン'], lat: 34.2932, lng: 132.3143 },
-        { keys: ['紅葉谷公園', '紅葉谷', '彌山纜車', '宮島纜車', '宮島ロープウエー'], lat: 34.2921, lng: 132.3248 },
-        { keys: ['彌山', '獅子岩', '彌山展望台'], lat: 34.2797, lng: 132.3194 },
-        // 倉敷・兒島
-        { keys: ['倉敷站', '倉敷車站', '倉敷駅', 'kurashiki station'], lat: 34.6019, lng: 133.7657 },
-        { keys: ['三井outlet倉敷', '三井outlet', '倉敷outlet', 'ario倉敷', 'アリオ倉敷'], lat: 34.6042, lng: 133.7647 },
-        { keys: ['倉敷美觀地區', '美觀地區', '倉敷美觀', '倉敷川', '倉敷川遊船', '倉敷'], lat: 34.5960, lng: 133.7716 },
-        { keys: ['大原美術館', 'ohara museum'], lat: 34.5962, lng: 133.7707 },
-        { keys: ['阿智神社', '鶴形山'], lat: 34.5979, lng: 133.7736 },
-        { keys: ['有鄰庵', '有隣庵', '三宅商店', '倉敷桃子', '林源十郎商店', '倉敷本町'], lat: 34.5968, lng: 133.7732 },
-        { keys: ['常春藤廣場', '倉敷常春藤廣場', 'ivy square', 'アイビースクエア', '倉敷國際飯店', '倉敷皇家花園'], lat: 34.5947, lng: 133.7740 },
-        { keys: ['兒島站', '兒島牛仔褲街', '牛仔褲街', '児島ジーンズストリート'], lat: 34.4628, lng: 133.8062 },
-        { keys: ['鷲羽山', '鷲羽山展望台'], lat: 34.4368, lng: 133.8104 },
-        // 岡山・尾道・吳市・岩國・福山・瀨戶內
-        { keys: ['岡山站', '岡山車站', '岡山駅', 'okayama station'], lat: 34.6664, lng: 133.9181 },
-        { keys: ['aeon mall 岡山', 'イオンモール岡山'], lat: 34.6626, lng: 133.9189 },
+        { keys: ['本通商店街', '廣島本通', '本通り商店街', 'hondori'], lat: 34.3932, lng: 132.4594 },
+        { keys: ['八丁堀', 'hatchobori'], lat: 34.3937, lng: 132.4638 },
+        { keys: ['紙屋町', 'kamiyacho'], lat: 34.3946, lng: 132.4573 },
+        { keys: ['お好み村', '廣島燒村', '御好村', 'okonomimura'], lat: 34.3917, lng: 132.4622 },
+        { keys: ['麗ちゃん', '麗醬', 'reichan'], lat: 34.3976, lng: 132.4755 },
+        { keys: ['みっちゃん', '長田屋', 'nagataya'], lat: 34.3942, lng: 132.4556 },
+        { keys: ['電光石火', 'denkosekka'], lat: 34.3965, lng: 132.4762 },
+        { keys: ['ekie', '廣島ekie'], lat: 34.3974, lng: 132.4754 },
+        { keys: ['廣島喜來登', '喜來登大飯店', 'sheraton grand hiroshima'], lat: 34.3987, lng: 132.4766 },
+        { keys: ['廣島格蘭比亞', 'granvia hiroshima'], lat: 34.3986, lng: 132.4744 },
+        { keys: ['廣島希爾頓', 'hilton hiroshima'], lat: 34.3867, lng: 132.4636 },
+        { keys: ['廣島麗嘉皇家', 'rihga royal hiroshima'], lat: 34.3966, lng: 132.4577 },
+        { keys: ['廣島ana', 'ana皇冠廣場', 'ana crowne plaza hiroshima'], lat: 34.3895, lng: 132.4564 },
+        { keys: ['宮島口', '宮島口站', '宮島口棧橋', 'miyajimaguchi'], lat: 34.3125, lng: 132.3025 },
+        { keys: ['宮島棧橋', '宮島碼頭', '宮島港', 'miyajima pier'], lat: 34.2998, lng: 132.3228 },
+        { keys: ['嚴島神社', '厳島神社', 'itsukushima shrine', '大鳥居'], lat: 34.2959, lng: 132.3198 },
+        { keys: ['表參道商店街', '宮島表參道', '表参道商店街'], lat: 34.2974, lng: 132.3212 },
+        { keys: ['彌山', '彌山纜車', '弥山', '宮島纜車', '紅葉谷公園'], lat: 34.2896, lng: 132.3237 },
+        { keys: ['大聖院', 'daishoin'], lat: 34.2921, lng: 132.3186 },
+        { keys: ['千疊閣', '豐國神社', '五重塔'], lat: 34.2966, lng: 132.3204 },
+        { keys: ['牡蠣屋', 'kakiya'], lat: 34.2973, lng: 132.3210 },
+        { keys: ['上野穴子飯', 'あなごめし うえの', 'ueno'], lat: 34.3127, lng: 132.3016 },
+        { keys: ['宮島水族館', 'みやじマリン'], lat: 34.2943, lng: 132.3156 },
+        { keys: ['宮島', 'miyajima'], lat: 34.2960, lng: 132.3198 },
+        { keys: ['吳市', '大和博物館', '鐵鯨館', '呉市', 'yamato museum'], lat: 34.2412, lng: 132.5554 },
+        { keys: ['尾道站', '尾道駅', 'onomichi station'], lat: 34.4049, lng: 133.1932 },
+        { keys: ['千光寺', '千光寺公園', '千光寺纜車', 'senkoji'], lat: 34.4109, lng: 133.1995 },
+        { keys: ['貓之細道', '猫の細道'], lat: 34.4102, lng: 133.2007 },
+        { keys: ['尾道本通商店街', '尾道商店街'], lat: 34.4077, lng: 133.1987 },
+        { keys: ['尾道u2', 'onomichi u2'], lat: 34.4039, lng: 133.1912 },
+        { keys: ['朱華園', '尾道拉麵', '壱番館'], lat: 34.4090, lng: 133.2018 },
+        { keys: ['福山城', '福山站', '福山駅', 'fukuyama'], lat: 34.4901, lng: 133.3614 },
+        { keys: ['鞆之浦', '鞆の浦', 'tomonoura'], lat: 34.3834, lng: 133.3812 },
+        { keys: ['倉敷站', '倉敷車站', '倉敷駅', 'kurashiki station'], lat: 34.6022, lng: 133.7656 },
+        { keys: ['倉敷美觀地區', '美觀地區', '倉敷美観地区', 'kurashiki bikan'], lat: 34.5960, lng: 133.7717 },
+        { keys: ['大原美術館', 'ohara museum'], lat: 34.5963, lng: 133.7707 },
+        { keys: ['阿智神社', 'achi shrine'], lat: 34.5977, lng: 133.7731 },
+        { keys: ['倉敷常春藤廣場', 'ivy square', 'アイビースクエア'], lat: 34.5944, lng: 133.7739 },
+        { keys: ['倉敷川遊船', '倉敷川', '川舟'], lat: 34.5955, lng: 133.7716 },
+        { keys: ['倉敷三井outlet', '三井outlet park 倉敷', 'mitsui outlet park kurashiki', 'ario倉敷'], lat: 34.6042, lng: 133.7638 },
+        { keys: ['倉敷牛仔街', '倉敷デニムストリート', 'denim street'], lat: 34.5949, lng: 133.7710 },
+        { keys: ['有鄰庵', '有隣庵', 'yurinan'], lat: 34.5971, lng: 133.7722 },
+        { keys: ['三宅商店', 'miyake shoten'], lat: 34.5969, lng: 133.7720 },
+        { keys: ['倉敷皇家藝術飯店', '倉敷皇家花園', 'royal park hotel kurashiki'], lat: 34.5993, lng: 133.7675 },
+        { keys: ['倉敷多美迎', 'dormy inn kurashiki', '天然溫泉 阿智之湯'], lat: 34.5974, lng: 133.7690 },
+        { keys: ['岡山站', '岡山車站', '岡山駅', 'okayama station'], lat: 34.6664, lng: 133.9185 },
+        { keys: ['岡山後樂園', '後樂園', '岡山後楽園', 'korakuen'], lat: 34.6684, lng: 133.9356 },
         { keys: ['岡山城', 'okayama castle'], lat: 34.6652, lng: 133.9361 },
-        { keys: ['岡山後樂園', '後樂園', 'korakuen'], lat: 34.6685, lng: 133.9357 },
-        { keys: ['吉備津神社', 'kibitsu'], lat: 34.6708, lng: 133.8505 },
-        { keys: ['尾道站', '尾道車站', '尾道u2', 'onomichi u2', '尾道商店街'], lat: 34.4050, lng: 133.1932 },
-        { keys: ['尾道', '千光寺', '千光寺纜車', '貓之細道'], lat: 34.4106, lng: 133.1997 },
-        { keys: ['吳市', '吳站', '大和博物館', '鐵鯨館', 'てつのくじら館'], lat: 34.2412, lng: 132.5557 },
-        { keys: ['竹原', '竹原老街'], lat: 34.3426, lng: 132.9073 },
-        { keys: ['忠海港', '忠海站', '大久野島', '兔子島', '兔島'], lat: 34.3075, lng: 132.9936 },
-        { keys: ['錦帶橋', '岩國', '岩國城', '錦帯橋'], lat: 34.1676, lng: 132.1784 },
-        { keys: ['福山站', '福山城', '福山'], lat: 34.4892, lng: 133.3614 },
-        { keys: ['鞆之浦', '鞆の浦'], lat: 34.3834, lng: 133.3821 },
-        { keys: ['宇野港', '宇野站'], lat: 34.4926, lng: 133.9535 },
-        { keys: ['直島', '宮浦港', '草間彌生南瓜'], lat: 34.4601, lng: 133.9957 }
+        { keys: ['吉備津神社', 'kibitsu shrine'], lat: 34.6708, lng: 133.8506 },
+        { keys: ['aeon mall 岡山', '岡山永旺', 'イオンモール岡山'], lat: 34.6626, lng: 133.9182 },
+        { keys: ['兒島牛仔褲街', '児島ジーンズストリート', 'kojima'], lat: 34.4622, lng: 133.8065 },
+        { keys: ['鷲羽山', 'washuzan'], lat: 34.4342, lng: 133.8124 },
+        { keys: ['岩國錦帶橋', '錦帶橋', '錦帯橋', 'kintaikyo'], lat: 34.1676, lng: 132.1784 },
+        { keys: ['大久野島', '兔子島', '忠海港'], lat: 34.3106, lng: 132.9936 }
       ];
 
       /* ---------------------------------------------------------
-         2. 工具函式
+         2. 通用輔助工具與局部選字調色
          --------------------------------------------------------- */
       function escapeHtml(str) {
-        return String(str ?? '')
+        return String(str == null ? '' : str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
@@ -885,28 +907,40 @@
           .replace(/'/g, '&#39;');
       }
 
-      function toArraySafe(val) {
-        if (Array.isArray(val)) return val;
-        if (val && typeof val === 'object') {
-          return Object.keys(val)
-            .sort((a, b) => Number(a) - Number(b))
-            .map(k => val[k]);
-        }
-        return [];
+      function showToast(msg, duration = 2600) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-white shadow-lg transition-all duration-200 text-center';
+        el.style.backgroundColor = 'rgba(28, 25, 23, 0.92)';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          setTimeout(() => el.remove(), 220);
+        }, duration);
       }
 
       function formatTimeNow(ts = Date.now()) {
         const d = new Date(ts);
-        const pad = n => String(n).padStart(2, '0');
-        return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        if (Number.isNaN(d.getTime())) return '';
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
       }
 
       function formatDateTimeFull(ts) {
         if (!ts) return '未知時間';
         const d = new Date(Number(ts));
-        if (isNaN(d.getTime())) return '未知時間';
-        const pad = n => String(n).padStart(2, '0');
-        return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        if (Number.isNaN(d.getTime())) return '未知時間';
+        const yyyy = d.getFullYear();
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mi = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${yyyy}/${mo}/${dd} ${hh}:${mi}:${ss}`;
       }
 
       function extractTripYear(datesStr) {
@@ -914,193 +948,120 @@
         return m ? Number(m[1]) : 2027;
       }
 
-      // 自動為 D1 7/27 補上精確星期幾（如 D1 7/27(二)）
-      function ensureWeekdayLabel(label, datesStr, dayIndex) {
-        const clean = String(label || '').trim();
-        if (/\([日一二三四五六]\)/.test(clean)) return clean;
-        const mdMatch = clean.match(/(\d{1,2})\/(\d{1,2})/);
-        const year = extractTripYear(datesStr);
-        if (mdMatch) {
-          const dt = new Date(year, Number(mdMatch[1]) - 1, Number(mdMatch[2]));
-          if (!isNaN(dt.getTime())) {
+      function ensureWeekdayLabel(label, datesStr, dayIdx) {
+        const raw = String(label || `D${dayIdx + 1}`).trim();
+        if (/\([日一二三四五六]\)/.test(raw)) return raw;
+        const dm = raw.match(/(\d{1,2})\s*\/\s*(\d{1,2})/);
+        if (dm) {
+          const year = extractTripYear(datesStr);
+          const dt = new Date(year, Number(dm[1]) - 1, Number(dm[2]));
+          if (!Number.isNaN(dt.getTime())) {
             const wd = WEEKDAYS_ZH[dt.getDay()];
-            return clean.replace(/(\d{1,2}\/\d{1,2})/, `$1(${wd})`);
+            return `${raw}(${wd})`;
           }
         }
-        // 若找不到月/日，依起始日期 2027/7/27 推算
-        const startMatch = String(datesStr || '').match(/(20\d{2})\/(\d{1,2})\/(\d{1,2})/);
-        const baseDate = startMatch
-          ? new Date(Number(startMatch[1]), Number(startMatch[2]) - 1, Number(startMatch[3]))
-          : new Date(2027, 6, 27);
-        baseDate.setDate(baseDate.getDate() + dayIndex);
-        return `D${dayIndex + 1} ${baseDate.getMonth() + 1}/${baseDate.getDate()}(${WEEKDAYS_ZH[baseDate.getDay()]})`;
+        return raw;
       }
 
-      // 安全清理局部上色筆記 HTML（僅允許換行與文字顏色標籤）
       function sanitizeNoteHtml(html) {
         if (!html) return '';
-        const container = document.createElement('div');
-        container.innerHTML = String(html);
-
+        const div = document.createElement('div');
+        div.innerHTML = String(html);
         const cleanNode = (node) => {
           if (node.nodeType === Node.TEXT_NODE) {
             return escapeHtml(node.textContent || '');
           }
           if (node.nodeType !== Node.ELEMENT_NODE) return '';
-          const tag = node.tagName.toUpperCase();
-          if (tag === 'BR') return '<br>';
+          const tag = node.tagName.toLowerCase();
+          if (tag === 'br') return '<br>';
           let inner = '';
           node.childNodes.forEach(ch => { inner += cleanNode(ch); });
-
-          if (tag === 'SPAN' || tag === 'FONT') {
-            let color = (node.style && node.style.color) || node.getAttribute('color') || '';
-            color = color.trim();
-            if (color && /^(#[0-9a-fA-F]{3,8}|rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\))$/.test(color)) {
+          if (tag === 'span' || tag === 'font') {
+            const color = node.style && node.style.color
+              ? node.style.color
+              : (node.getAttribute('color') || '');
+            if (color && /^[#a-zA-Z0-9(),.\s%]+$/.test(color)) {
               return `<span style="color:${color}">${inner}</span>`;
             }
             return inner;
           }
-          if (tag === 'DIV' || tag === 'P') {
-            return (inner ? inner + '<br>' : '<br>');
+          if (tag === 'div' || tag === 'p') {
+            return inner ? `<div>${inner}</div>` : '<br>';
           }
+          if (tag === 'b' || tag === 'strong') return `<b>${inner}</b>`;
           return inner;
         };
-
-        let result = '';
-        container.childNodes.forEach(ch => { result += cleanNode(ch); });
-        return result.replace(/(<br>)+$/i, '');
+        let out = '';
+        div.childNodes.forEach(ch => { out += cleanNode(ch); });
+        return out.replace(/^(<br>)+$/g, '').trim();
       }
 
       function htmlToPlainText(html) {
+        if (!html) return '';
         const div = document.createElement('div');
-        div.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, '\n');
-        return (div.textContent || '').trim();
+        div.innerHTML = String(html).replace(/<br\s*\/?>/gi, '\n').replace(/<\/div>/gi, '\n');
+        return (div.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
       }
 
-      // 繁體中文旅遊常用地名轉日文漢字／片假名（大幅提升日本地標與地址定位成功率）
-      function toJapanesePlaceQuery(str) {
-        let s = String(str || '').trim();
-        if (!s) return '';
-        const phraseMap = [
-          ['原爆圓頂', '原爆ドーム'], ['和平紀念公園', '平和記念公園'], ['和平紀念資料館', '平和記念資料館'],
-          ['紙鶴塔', 'おりづるタワー'], ['廣島燒村', 'お好み村'], ['美觀地區', '美観地区'],
-          ['常春藤廣場', 'アイビースクエア'], ['牛仔褲街', 'ジーンズストリート'], ['貓之細道', '猫の細道'],
-          ['兔子島', '大久野島'], ['兔島', '大久野島'], ['鐵鯨館', 'てつのくじら館'], ['鞆之浦', '鞆の浦'],
-          ['表參道商店街', '表参道商店街'], ['星巴克', 'スターバックス'], ['唐吉訶德', 'ドン・キホーテ'],
-          ['東橫INN', '東横イン'], ['東橫inn', '東横イン'], ['喜來登', 'シェラトン'],
-          ['格蘭比亞', 'グランヴィア'], ['麗嘉皇家', 'リーガロイヤル'], ['皇家花園', 'ロイヤルパーク'],
-          ['三井花園', '三井ガーデン'], ['大和魯內', 'ダイワロイネット'],
-          ['大飯店', 'ホテル'], ['飯店', 'ホテル'], ['酒店', 'ホテル'],
-          ['車站', '駅'], ['機場', '空港'], ['纜車', 'ロープウェイ'], ['渡輪', 'フェリー'],
-          ['拉麵', 'ラーメン'], ['咖啡廳', 'カフェ'], ['咖啡館', 'カフェ'], ['咖啡', 'カフェ'],
-          ['壽司', '寿司'], ['燒肉', '焼肉'], ['廣島燒', 'お好み焼き'], ['穴子飯', 'あなごめし']
-        ];
-        phraseMap.forEach(([zh, ja]) => { s = s.split(zh).join(ja); });
-
-        const charMap = {
-          '廣': '広', '嚴': '厳', '彌': '弥', '吳': '呉', '兒': '児', '國': '国', '縣': '県',
-          '區': '区', '鐵': '鉄', '觀': '観', '樂': '楽', '燒': '焼', '麵': '麺', '圓': '円',
-          '廳': '庁', '灣': '湾', '帶': '帯', '參': '参', '疊': '畳', '鄰': '隣', '樓': '楼',
-          '號': '号', '櫻': '桜', '濱': '浜', '淺': '浅', '澤': '沢', '邊': '辺', '豐': '豊',
-          '寶': '宝', '實': '実', '萬': '万', '與': '与', '條': '条', '舊': '旧', '總': '総',
-          '會': '会', '學': '学', '醫': '医', '體': '体', '寫': '写', '點': '点', '對': '対',
-          '畫': '画', '當': '当', '發': '発', '轉': '転', '輕': '軽', '站': '駅'
-        };
-        return s.replace(/[\u4e00-\u9fff]/g, ch => charMap[ch] || ch);
+      function buildNoteColorToolbarHtml(attrStr) {
+        const presets = NOTE_COLOR_PRESETS.map(p => (
+          `<button type="button" class="note-color-btn w-5 h-5 rounded-full border border-black/20 shrink-0 active:scale-90 transition" ${attrStr} data-note-color="${p.hex}" title="${p.label}" style="background:${p.dot}"></button>`
+        )).join('');
+        return (
+          `<span class="text-[10px] font-bold text-muted mr-0.5">📝 選字上色</span>` +
+          presets +
+          `<label class="w-5 h-5 rounded-full border border-card overflow-hidden cursor-pointer shrink-0 inline-flex items-center justify-center bg-white" title="自訂局部文字色">` +
+            `<span class="text-[10px] leading-none pointer-events-none">🎨</span>` +
+            `<input type="color" class="note-color-picker opacity-0 absolute w-0 h-0" ${attrStr} value="#e11d48" />` +
+          `</label>`
+        );
       }
 
-      // 清理景點文字中的表情符號、郵遞區號、備註括號與動詞前綴
-      function cleanPlaceQuery(raw) {
-        let s = String(raw || '').trim();
-        if (!s) return '';
-        // 若貼入的是 Google Maps 網址，優先擷取 /place/地名/
-        const placeUrlMatch = s.match(/\/maps\/place\/([^/@?]+)/i);
-        if (placeUrlMatch) {
-          try { s = decodeURIComponent(placeUrlMatch[1]).replace(/\+/g, ' '); } catch (e) {}
-        } else if (/^https?:\/\//i.test(s)) {
-          return '';
+      function applyPartialColorToEditor(editor, color) {
+        if (!editor) return false;
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
+          showToast('💡 請先反白選取要上色的幾個字，再點色票喔！');
+          return false;
         }
-        s = s
-          .replace(/〒\s*\d{3}-?\d{4}/g, ' ')
-          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
-          .replace(/^(早餐|午餐|晚餐|宵夜|下午茶|美食|景點|購物|住宿|交通|前往|抵達|入住|退房|取車|還車|散步|拍照|逛街|逛|搭船|搭車|搭乘|Check-?in|Check-?out)\s*[：:・\-–—\s]+/i, '')
-          .replace(/[（(【\[][^）)】\]]*[）)】\]]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        return s;
-      }
-
-      // 直接從文字或 Google Maps 網址解析經緯度座標
-      function extractCoordsFromText(text) {
-        const s = String(text || '');
-        if (!s) return null;
-        const patterns = [
-          /@(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/,
-          /!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/,
-          /[?&](?:q|ll|query|destination)=(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/,
-          /(?:^|[^\d.])(\d{2}\.\d{4,})\s*[,，]\s*(\d{3}\.\d{4,})(?:[^\d.]|$)/
-        ];
-        for (const re of patterns) {
-          const m = s.match(re);
-          if (m) {
-            const lat = parseFloat(m[1]);
-            const lng = parseFloat(m[2]);
-            if (Number.isFinite(lat) && Number.isFinite(lng) && lat >= 24 && lat <= 46 && lng >= 122 && lng <= 146) {
-              return { lat, lng };
-            }
+        const range = sel.getRangeAt(0);
+        if (!editor.contains(range.commonAncestorContainer)) {
+          showToast('💡 請先反白選取這則筆記內的文字喔！');
+          return false;
+        }
+        editor.focus();
+        try {
+          if (color === 'reset') {
+            document.execCommand('removeFormat', false, null);
+          } else {
+            document.execCommand('styleWithCSS', false, true);
+            document.execCommand('foreColor', false, color);
+          }
+          return true;
+        } catch (err) {
+          try {
+            const span = document.createElement('span');
+            if (color !== 'reset') span.style.color = color;
+            span.appendChild(range.extractContents());
+            range.insertNode(span);
+            return true;
+          } catch (e2) {
+            return false;
           }
         }
-        return null;
-      }
-
-      // 比對內建常見地標表（優先採用最長、最精確的關鍵字）
-      function matchKnownPlace(text) {
-        const rawLow = String(text || '').toLowerCase();
-        const jaLow = toJapanesePlaceQuery(text).toLowerCase();
-        if (!rawLow.trim()) return null;
-        let best = null;
-        let bestLen = 0;
-        for (const p of KNOWN_PLACES) {
-          for (const k of p.keys) {
-            const kl = k.toLowerCase();
-            if ((rawLow.includes(kl) || jaLow.includes(kl)) && kl.length > bestLen) {
-              best = { lat: p.lat, lng: p.lng };
-              bestLen = kl.length;
-            }
-          }
-        }
-        return best;
-      }
-
-      function showToast(msg) {
-        const box = document.getElementById('toast-container');
-        if (!box) return;
-        const el = document.createElement('div');
-        el.className = 'px-4 py-2.5 rounded-2xl bg-stone-900/90 text-white text-xs font-semibold shadow-lg transition-all duration-300 opacity-0 translate-y-2 text-center';
-        el.textContent = msg;
-        box.appendChild(el);
-        requestAnimationFrame(() => {
-          el.classList.remove('opacity-0', 'translate-y-2');
-        });
-        setTimeout(() => {
-          el.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => el.remove(), 300);
-        }, 2600);
       }
 
       /* ---------------------------------------------------------
-         3. 預設空白資料結構（絕不包含原版範例資料）
+         3. 狀態模型、防呆正規化與本機存取
          --------------------------------------------------------- */
       function getDefaultState() {
-        const defaultRates = {};
-        Object.keys(CURRENCY_META).forEach(k => { defaultRates[k] = CURRENCY_META[k].toTwd; });
         return {
+          version: 6,
           updatedAt: 0,
           theme: 'warm',
           customTextColor: '',
           jpyRate: 0.215,
-          rates: defaultRates,
-          ratesUpdatedAt: 0,
+          rates: { JPY: 0.215 },
           activeDay: 0,
           infoExpanded: true,
           meta: {
@@ -1127,112 +1088,175 @@
       }
 
       function normalizeState(raw) {
-        const def = getDefaultState();
-        if (!raw || typeof raw !== 'object') return def;
+        const base = getDefaultState();
+        if (!raw || typeof raw !== 'object') return base;
 
-        const m = raw.meta && typeof raw.meta === 'object' ? raw.meta : {};
-        const datesStr = typeof m.dates === 'string' && m.dates.trim() ? m.dates.trim() : def.meta.dates;
+        const out = {
+          version: 6,
+          updatedAt: Number(raw.updatedAt) || 0,
+          theme: THEMES.some(t => t.id === raw.theme) ? raw.theme : base.theme,
+          customTextColor: typeof raw.customTextColor === 'string' ? raw.customTextColor : '',
+          jpyRate: Number(raw.jpyRate) > 0 ? Number(raw.jpyRate) : base.jpyRate,
+          rates: (raw.rates && typeof raw.rates === 'object') ? { ...base.rates, ...raw.rates } : { ...base.rates },
+          activeDay: Number.isInteger(raw.activeDay) ? raw.activeDay : 0,
+          infoExpanded: typeof raw.infoExpanded === 'boolean' ? raw.infoExpanded : true,
+          meta: {
+            title: (raw.meta && typeof raw.meta.title === 'string' && raw.meta.title.trim()) ? raw.meta.title : base.meta.title,
+            subtitle: (raw.meta && typeof raw.meta.subtitle === 'string') ? raw.meta.subtitle : base.meta.subtitle,
+            dates: (raw.meta && typeof raw.meta.dates === 'string' && raw.meta.dates.trim()) ? raw.meta.dates : base.meta.dates,
+            outDate: (raw.meta && typeof raw.meta.outDate === 'string') ? raw.meta.outDate : base.meta.outDate,
+            outInfo: (raw.meta && typeof raw.meta.outInfo === 'string') ? raw.meta.outInfo : '',
+            inDate: (raw.meta && typeof raw.meta.inDate === 'string') ? raw.meta.inDate : base.meta.inDate,
+            inInfo: (raw.meta && typeof raw.meta.inInfo === 'string') ? raw.meta.inInfo : '',
+            hotels: (raw.meta && Array.isArray(raw.meta.hotels))
+              ? raw.meta.hotels.map(h => String(h || '').trim()).filter(Boolean)
+              : []
+          },
+          days: [],
+          expenses: [],
+          checklist: []
+        };
 
-        const rawDays = toArraySafe(raw.days);
-        const days = (rawDays.length > 0 ? rawDays : def.days).map((d, idx) => {
-          const items = toArraySafe(d && d.items).map((it, iIdx) => {
-            const title = String((it && it.title) || '').trim();
-            const location = String((it && it.location) || '').trim();
-            const rawNoteHtml = (it && typeof it.noteHtml === 'string' && it.noteHtml.trim())
-              ? sanitizeNoteHtml(it.noteHtml)
-              : escapeHtml(String((it && it.note) || '')).replace(/\n/g, '<br>');
-            const matched = matchKnownPlace(`${title} ${location}`);
-            const lat = Number(it && it.lat);
-            const lng = Number(it && it.lng);
-            return {
-              id: (it && it.id) || `act_${Date.now()}_${idx}_${iIdx}`,
-              time: String((it && it.time) || '09:00'),
-              category: CATEGORY_META[it && it.category] ? it.category : '景點',
-              title: title || '未命名行程',
-              location,
-              note: htmlToPlainText(rawNoteHtml),
-              noteHtml: rawNoteHtml,
-              transitToNext: String((it && it.transitToNext) || '').trim(),
-              transitMode: ((it && it.transitMode === 'walking') || /走路|步行|🚶/.test(String((it && it.transitToNext) || ''))) ? 'walking' : 'driving',
-              lat: Number.isFinite(lat) && lat !== 0 ? lat : (matched ? matched.lat : null),
-              lng: Number.isFinite(lng) && lng !== 0 ? lng : (matched ? matched.lng : null)
-            };
-          });
+        const rawDays = Array.isArray(raw.days) && raw.days.length > 0 ? raw.days : base.days;
+        out.days = rawDays.map((d, idx) => {
+          const items = Array.isArray(d && d.items) ? d.items : [];
           return {
-            label: ensureWeekdayLabel((d && d.label) || `D${idx + 1}`, datesStr, idx),
-            items
+            label: ensureWeekdayLabel((d && d.label) || `D${idx + 1}`, out.meta.dates, idx),
+            items: items.map((it, j) => {
+              const plainNote = typeof it.note === 'string' ? it.note : '';
+              const noteHtml = typeof it.noteHtml === 'string' && it.noteHtml.trim()
+                ? sanitizeNoteHtml(it.noteHtml)
+                : (plainNote ? escapeHtml(plainNote).replace(/\n/g, '<br>') : '');
+              const lat = Number.isFinite(Number(it.lat)) && it.lat !== null && it.lat !== '' ? Number(it.lat) : null;
+              const lng = Number.isFinite(Number(it.lng)) && it.lng !== null && it.lng !== '' ? Number(it.lng) : null;
+              return {
+                id: String(it.id || `act_${idx}_${j}_${Date.now()}`),
+                time: String(it.time || '09:00'),
+                category: CATEGORY_META[it.category] ? it.category : '景點',
+                title: String(it.title || '未命名行程'),
+                location: String(it.location || ''),
+                note: htmlToPlainText(noteHtml) || plainNote,
+                noteHtml,
+                transitToNext: String(it.transitToNext || ''),
+                transitMode: it.transitMode === 'walking' ? 'walking' : 'driving',
+                lat,
+                lng
+              };
+            })
           };
         });
 
-        const expenses = toArraySafe(raw.expenses).map((e, eIdx) => ({
-          id: (e && e.id) || `exp_${Date.now()}_${eIdx}`,
-          title: String((e && e.title) || '未命名消費').trim(),
-          category: EXPENSE_COLORS[e && e.category] ? e.category : '其他',
-          amount: Number(e && e.amount) || 0,
-          currency: CURRENCY_META[e && e.currency] ? e.currency : 'JPY',
-          dayIndex: Math.min(Math.max(Number(e && e.dayIndex) || 0, 0), Math.max(days.length - 1, 0)),
-          note: String((e && e.note) || '').trim(),
-          createdAt: Number(e && e.createdAt) || Date.now()
-        })).filter(e => e.amount > 0);
+        if (out.activeDay < 0 || out.activeDay >= out.days.length) out.activeDay = 0;
 
-        const checklist = toArraySafe(raw.checklist).map((c, cIdx) => ({
-          id: (c && c.id) || `chk_${Date.now()}_${cIdx}`,
-          category: CHECKLIST_CATEGORIES.includes(c && c.category) ? c.category : CHECKLIST_CATEGORIES[0],
-          text: String((c && c.text) || '').trim(),
-          done: Boolean(c && c.done)
-        })).filter(c => c.text);
+        if (Array.isArray(raw.expenses)) {
+          out.expenses = raw.expenses
+            .filter(e => e && typeof e === 'object' && Number(e.amount) > 0)
+            .map((e, i) => ({
+              id: String(e.id || `exp_${i}_${Date.now()}`),
+              title: String(e.title || '未命名消費'),
+              category: EXPENSE_COLORS[e.category] ? e.category : '其他',
+              amount: Number(e.amount),
+              currency: CURRENCY_META[e.currency] ? e.currency : 'JPY',
+              dayIndex: Number.isInteger(Number(e.dayIndex)) ? Number(e.dayIndex) : 0,
+              note: String(e.note || ''),
+              createdAt: Number(e.createdAt) || Date.now()
+            }));
+        }
 
-        const jpyRate = Number(raw.jpyRate) > 0 ? Number(raw.jpyRate) : def.jpyRate;
-        const rates = Object.assign({}, def.rates, raw.rates && typeof raw.rates === 'object' ? raw.rates : {});
-        rates.JPY = jpyRate;
+        // 清單維持使用者原樣，為空時絕不自動回填預設項目
+        if (Array.isArray(raw.checklist)) {
+          out.checklist = raw.checklist
+            .filter(c => c && typeof c === 'object' && String(c.text || '').trim())
+            .map((c, i) => ({
+              id: String(c.id || `chk_${i}_${Date.now()}`),
+              category: CHECKLIST_CATEGORIES.includes(c.category) ? c.category : CHECKLIST_CATEGORIES[0],
+              text: String(c.text).trim(),
+              done: Boolean(c.done)
+            }));
+        }
 
-        const hotels = Array.isArray(m.hotels)
-          ? m.hotels.map(h => String(h || '').trim()).filter(Boolean)
-          : (typeof m.hotels === 'string' ? m.hotels.split('\n').map(s => s.trim()).filter(Boolean) : []);
-
-        return {
-          updatedAt: Number(raw.updatedAt) || 0,
-          theme: THEMES.some(t => t.id === raw.theme) ? raw.theme : def.theme,
-          customTextColor: typeof raw.customTextColor === 'string' ? raw.customTextColor : '',
-          jpyRate,
-          rates,
-          ratesUpdatedAt: Number(raw.ratesUpdatedAt) || 0,
-          activeDay: Math.min(Math.max(Number(raw.activeDay) || 0, 0), Math.max(days.length - 1, 0)),
-          infoExpanded: typeof raw.infoExpanded === 'boolean' ? raw.infoExpanded : true,
-          meta: {
-            title: typeof m.title === 'string' && m.title.trim() ? m.title.trim() : def.meta.title,
-            subtitle: typeof m.subtitle === 'string' && m.subtitle.trim() ? m.subtitle.trim() : def.meta.subtitle,
-            dates: datesStr,
-            outDate: typeof m.outDate === 'string' ? m.outDate.trim() : def.meta.outDate,
-            outInfo: typeof m.outInfo === 'string' ? m.outInfo.trim() : '',
-            inDate: typeof m.inDate === 'string' ? m.inDate.trim() : def.meta.inDate,
-            inInfo: typeof m.inInfo === 'string' ? m.inInfo.trim() : '',
-            hotels
-          },
-          days,
-          expenses,
-          checklist
-        };
+        return out;
       }
 
-      // 判斷資料是否有實質使用者內容（防空白覆蓋雲端）
-      function hasSubstantialContent(st) {
-        if (!st) return false;
-        const itemCount = toArraySafe(st.days).reduce((sum, d) => sum + toArraySafe(d.items).length, 0);
-        if (itemCount > 0) return true;
-        if (toArraySafe(st.expenses).length > 0) return true;
-        if (toArraySafe(st.checklist).length > 0) return true;
-        if (st.meta && (st.meta.outInfo || st.meta.inInfo || toArraySafe(st.meta.hotels).length > 0)) return true;
-        return false;
+      function extractTripData(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        if (Array.isArray(raw.days)) return raw;
+        if (raw.state && typeof raw.state === 'object' && Array.isArray(raw.state.days)) return raw.state;
+        if (raw.data && typeof raw.data === 'object' && Array.isArray(raw.data.days)) return raw.data;
+        if (raw.trips && typeof raw.trips === 'object') {
+          if (raw.trips[currentTripId] && Array.isArray(raw.trips[currentTripId].days)) {
+            return raw.trips[currentTripId];
+          }
+          for (const key of Object.keys(raw.trips)) {
+            if (key.startsWith('_')) continue;
+            const found = extractTripData(raw.trips[key]);
+            if (found) return found;
+          }
+        }
+        for (const key of Object.keys(raw)) {
+          const v = raw[key];
+          if (v && typeof v === 'object' && Array.isArray(v.days)) return v;
+        }
+        return null;
       }
 
       function countItineraryItems(st) {
-        return toArraySafe(st && st.days).reduce((sum, d) => sum + toArraySafe(d && d.items).length, 0);
+        if (!st || !Array.isArray(st.days)) return 0;
+        return st.days.reduce((acc, d) => acc + (Array.isArray(d.items) ? d.items.length : 0), 0);
       }
 
-      /* ---------------------------------------------------------
-         4. 狀態管理、UI 偏好分離與本機歷史快照
-         --------------------------------------------------------- */
+      function hasSubstantialContent(st) {
+        if (!st) return false;
+        if (countItineraryItems(st) > 0) return true;
+        if (Array.isArray(st.expenses) && st.expenses.length > 0) return true;
+        if (Array.isArray(st.checklist) && st.checklist.length > 0) return true;
+        if (st.meta && (st.meta.outInfo || st.meta.inInfo || (Array.isArray(st.meta.hotels) && st.meta.hotels.length > 0))) {
+          return true;
+        }
+        return false;
+      }
+
+      function loadUiPrefs(tripId = currentTripId) {
+        try {
+          const raw = localStorage.getItem(UI_PREFS_PREFIX + tripId);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveUiPrefs() {
+        try {
+          localStorage.setItem(UI_PREFS_PREFIX + currentTripId, JSON.stringify({
+            activeDay: state.activeDay,
+            infoExpanded: state.infoExpanded
+          }));
+        } catch (e) {}
+      }
+
+      function loadLocalState(tripId) {
+        let parsed = null;
+        try {
+          const raw = localStorage.getItem(LOCAL_STATE_PREFIX + tripId);
+          if (raw) parsed = JSON.parse(raw);
+        } catch (e) {}
+        const norm = normalizeState(parsed);
+        const prefs = loadUiPrefs(tripId);
+        if (Number.isInteger(prefs.activeDay) && prefs.activeDay >= 0 && prefs.activeDay < norm.days.length) {
+          norm.activeDay = prefs.activeDay;
+        }
+        if (typeof prefs.infoExpanded === 'boolean') {
+          norm.infoExpanded = prefs.infoExpanded;
+        }
+        return norm;
+      }
+
+      function saveLocalState() {
+        try {
+          localStorage.setItem(LOCAL_STATE_PREFIX + currentTripId, JSON.stringify(state));
+        } catch (e) {}
+      }
+
       let currentTripId = (() => {
         try {
           return localStorage.getItem(TRIP_ID_KEY) || DEFAULT_TRIP_ID;
@@ -1240,772 +1264,482 @@
           return DEFAULT_TRIP_ID;
         }
       })();
+      let state = loadLocalState(currentTripId);
+      let metaFormDirty = false;
 
-      function loadUiPrefs(tripId) {
-        try {
-          const raw = localStorage.getItem(UI_PREF_PREFIX + tripId);
-          return raw ? JSON.parse(raw) : {};
-        } catch (e) { return {}; }
-      }
-
-      function saveUiPrefs() {
-        try {
-          localStorage.setItem(UI_PREF_PREFIX + currentTripId, JSON.stringify({
-            activeDay: state.activeDay,
-            infoExpanded: state.infoExpanded
-          }));
-        } catch (e) {}
-      }
-
-      function getLocalTs(tripId) {
-        try { return Number(localStorage.getItem(LOCAL_TS_PREFIX + tripId)) || 0; } catch (e) { return 0; }
-      }
-      function setLocalTs(tripId, ts) {
-        try { localStorage.setItem(LOCAL_TS_PREFIX + tripId, String(ts || 0)); } catch (e) {}
-      }
-      function getLocalDirty(tripId) {
-        try { return localStorage.getItem(LOCAL_DIRTY_PREFIX + tripId) === '1'; } catch (e) { return false; }
-      }
-      function setLocalDirty(tripId, dirty) {
-        try { localStorage.setItem(LOCAL_DIRTY_PREFIX + tripId, dirty ? '1' : '0'); } catch (e) {}
-      }
-
+      /* ---------------------------------------------------------
+         4. 本機歷史快照管理 (HistoryManager)
+         --------------------------------------------------------- */
       const HistoryManager = {
+        key() { return HISTORY_PREFIX + currentTripId; },
         list() {
           try {
-            const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            const arr = JSON.parse(localStorage.getItem(this.key()) || '[]');
             return Array.isArray(arr) ? arr : [];
-          } catch (e) { return []; }
+          } catch (e) {
+            return [];
+          }
         },
         record(reason, data) {
+          if (!hasSubstantialContent(data)) return;
           try {
             const list = this.list();
             list.unshift({
-              id: 'snap_' + Date.now(),
-              tripId: currentTripId,
-              reason: reason || '自動備份',
               savedAt: Date.now(),
-              itemCount: countItineraryItems(data),
+              reason: reason || '自動留檔',
               data: JSON.parse(JSON.stringify(data))
             });
-            localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 25)));
+            localStorage.setItem(this.key(), JSON.stringify(list.slice(0, 25)));
           } catch (e) {}
         }
       };
 
-      function loadLocalState(tripId) {
-        const prefs = loadUiPrefs(tripId);
-        const applyPrefs = (st) => {
-          if (Number.isFinite(prefs.activeDay) && prefs.activeDay < st.days.length) {
-            st.activeDay = prefs.activeDay;
-          }
-          if (typeof prefs.infoExpanded === 'boolean') {
-            st.infoExpanded = prefs.infoExpanded;
-          }
-          return st;
-        };
-
-        try {
-          // 讀取 v7 與舊版 v6 本機快取
-          const keysToTry = [STORAGE_PREFIX + tripId, 'hk_trip_app_v6_' + tripId];
-          for (const k of keysToTry) {
-            const raw = localStorage.getItem(k);
-            if (raw) {
-              const norm = normalizeState(JSON.parse(raw));
-              if (hasSubstantialContent(norm)) {
-                return applyPrefs(norm);
-              }
-            }
-          }
-        } catch (e) {
-          console.warn('讀取本機快取失敗:', e);
-        }
-        return applyPrefs(getDefaultState());
-      }
-
-      let state = loadLocalState(currentTripId);
-      let metaFormDirty = false;
-      let syncDebounceTimer = null;
-
-      function saveLocalState() {
-        try {
-          localStorage.setItem(STORAGE_PREFIX + currentTripId, JSON.stringify(state));
-        } catch (e) {
-          console.warn('寫入本機快取失敗:', e);
-        }
-      }
-
       /* ---------------------------------------------------------
-         5. Firestore REST 編解碼與雙軌 HTTPS 即時同步引擎
-            （免 SDK 斷線問題，支援 RTDB + Firestore 雙軌讀寫）
+         5. Firebase HTTPS 雙軌即時同步核心 (RTDB + Firestore)
          --------------------------------------------------------- */
-      function encodeFsVal(v) {
-        if (v === null || v === undefined) return { nullValue: null };
-        if (typeof v === 'boolean') return { booleanValue: v };
-        if (typeof v === 'number') {
-          return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+      function toFirestoreValue(val) {
+        if (val === null || val === undefined) return { nullValue: null };
+        if (typeof val === 'boolean') return { booleanValue: val };
+        if (typeof val === 'number') {
+          return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
         }
-        if (typeof v === 'string') return { stringValue: v };
-        if (Array.isArray(v)) {
-          return { arrayValue: { values: v.map(encodeFsVal) } };
+        if (typeof val === 'string') return { stringValue: val };
+        if (Array.isArray(val)) {
+          return { arrayValue: { values: val.map(toFirestoreValue) } };
         }
-        if (typeof v === 'object') {
+        if (typeof val === 'object') {
           const fields = {};
-          Object.keys(v).forEach(k => {
-            if (v[k] !== undefined) fields[k] = encodeFsVal(v[k]);
+          Object.keys(val).forEach(k => {
+            if (val[k] !== undefined) fields[k] = toFirestoreValue(val[k]);
           });
           return { mapValue: { fields } };
         }
-        return { stringValue: String(v) };
+        return { stringValue: String(val) };
       }
 
-      function decodeFsVal(val) {
-        if (!val || typeof val !== 'object') return null;
-        if ('nullValue' in val) return null;
-        if ('booleanValue' in val) return Boolean(val.booleanValue);
-        if ('integerValue' in val) return Number(val.integerValue);
-        if ('doubleValue' in val) return Number(val.doubleValue);
-        if ('stringValue' in val) return val.stringValue;
-        if ('timestampValue' in val) return val.timestampValue;
-        if ('arrayValue' in val) {
-          return Array.isArray(val.arrayValue.values) ? val.arrayValue.values.map(decodeFsVal) : [];
+      function fromFirestoreValue(v) {
+        if (!v || typeof v !== 'object') return null;
+        if ('nullValue' in v) return null;
+        if ('booleanValue' in v) return Boolean(v.booleanValue);
+        if ('integerValue' in v) return Number(v.integerValue);
+        if ('doubleValue' in v) return Number(v.doubleValue);
+        if ('stringValue' in v) return String(v.stringValue);
+        if ('arrayValue' in v) {
+          return Array.isArray(v.arrayValue.values) ? v.arrayValue.values.map(fromFirestoreValue) : [];
         }
-        if ('mapValue' in val) {
-          const out = {};
-          const f = val.mapValue.fields || {};
-          Object.keys(f).forEach(k => { out[k] = decodeFsVal(f[k]); });
-          return out;
+        if ('mapValue' in v) {
+          const obj = {};
+          const f = v.mapValue.fields || {};
+          Object.keys(f).forEach(k => { obj[k] = fromFirestoreValue(f[k]); });
+          return obj;
         }
         return null;
       }
 
       function decodeFirestoreDoc(doc) {
         if (!doc || !doc.fields) return null;
-        const out = {};
-        Object.keys(doc.fields).forEach(k => { out[k] = decodeFsVal(doc.fields[k]); });
-        if (!out.updatedAt && doc.updateTime) {
+        const obj = {};
+        Object.keys(doc.fields).forEach(k => { obj[k] = fromFirestoreValue(doc.fields[k]); });
+        if (!obj.updatedAt && doc.updateTime) {
           const parsed = Date.parse(doc.updateTime);
-          if (!isNaN(parsed)) out.updatedAt = parsed;
+          if (!Number.isNaN(parsed)) obj.updatedAt = parsed;
         }
-        return out;
-      }
-
-      // 從任意結構（Firestore / RTDB / JSON 匯出檔）解出旅程資料
-      function extractTripData(raw) {
-        if (!raw || typeof raw !== 'object') return null;
-        if (raw.fields) return extractTripData(decodeFirestoreDoc(raw));
-        if (raw.payload && typeof raw.payload === 'object') {
-          const inner = Object.assign({}, raw.payload);
-          if (!inner.updatedAt && raw.updatedAt) inner.updatedAt = raw.updatedAt;
-          return inner;
-        }
-        if (raw.days || raw.meta || raw.expenses || raw.checklist) return raw;
-        if (raw.trips && typeof raw.trips === 'object') {
-          if (raw.trips[currentTripId]) return extractTripData(raw.trips[currentTripId]);
-          const firstKey = Object.keys(raw.trips).find(k => !k.startsWith('_'));
-          if (firstKey) return extractTripData(raw.trips[firstKey]);
-        }
-        return null;
+        return obj;
       }
 
       const CloudSync = {
-        activeRtdbBase: RTDB_BASES[0],
         lastPushTs: 0,
-        lastCloudTs: 0,
         pollTimer: null,
-        isPulling: false,
+        pendingPushData: null,
+        pendingPushReason: '',
+        debounceTimer: null,
 
-        setStatus(mode, text, debugMsg) {
+        setStatus(mode, text, debugDetail = '') {
           const dot = document.getElementById('sync-dot');
-          const txt = document.getElementById('sync-status-text');
-          const dbg = document.getElementById('cloud-debug-line');
+          const label = document.getElementById('sync-status-text');
+          const timeEl = document.getElementById('sync-last-time');
+          const debugEl = document.getElementById('cloud-debug-line');
           if (dot) {
             dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
-              mode === 'online' ? 'bg-emerald-500' :
-              mode === 'syncing' ? 'bg-amber-400 animate-pulse' :
-              'bg-rose-500'
+              mode === 'ok' ? 'bg-emerald-500'
+                : mode === 'syncing' ? 'bg-amber-400 animate-pulse'
+                  : 'bg-rose-500'
             );
           }
-          if (txt && text) txt.textContent = text;
-          if (dbg && debugMsg) dbg.textContent = debugMsg;
-        },
-
-        markTime(label) {
-          const el = document.getElementById('sync-last-time');
-          if (el) el.textContent = `${label} ${formatTimeNow()}`;
-        },
-
-        async fetchJsonTimeout(url, options = {}, timeoutMs = 8000) {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-          try {
-            const res = await fetch(url, { ...options, signal: ctrl.signal });
-            const text = await res.text();
-            let json = null;
-            try { json = text ? JSON.parse(text) : null; } catch (e) {}
-            return { ok: res.ok, status: res.status, data: json };
-          } catch (err) {
-            return { ok: false, status: 0, error: err.message || 'network' };
-          } finally {
-            clearTimeout(timer);
+          if (label) label.textContent = text;
+          if (timeEl && mode === 'ok') timeEl.textContent = formatTimeNow();
+          if (debugEl && debugDetail) {
+            debugEl.textContent = `專案：${FIREBASE_PROJECT_ID}｜${debugDetail}`;
           }
         },
 
         async readRTDB(path) {
-          for (const base of [this.activeRtdbBase, ...RTDB_BASES.filter(b => b !== this.activeRtdbBase)]) {
-            const res = await this.fetchJsonTimeout(`${base}/${path}.json`);
-            if (res.ok) {
-              this.activeRtdbBase = base;
-              return res;
-            }
+          try {
+            const res = await fetch(`${RTDB_BASE_URL}/${path}.json`, { cache: 'no-store' });
+            if (!res.ok) return { ok: false, status: res.status, data: null };
+            const data = await res.json();
+            return { ok: true, status: res.status, data };
+          } catch (err) {
+            return { ok: false, status: 0, data: null };
           }
-          return { ok: false, status: 0, data: null };
         },
 
         async writeRTDB(path, payload) {
-          for (const base of [this.activeRtdbBase, ...RTDB_BASES.filter(b => b !== this.activeRtdbBase)]) {
-            const res = await this.fetchJsonTimeout(`${base}/${path}.json`, {
+          try {
+            const res = await fetch(`${RTDB_BASE_URL}/${path}.json`, {
               method: 'PUT',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload)
             });
-            if (res.ok) {
-              this.activeRtdbBase = base;
-              return res;
-            }
+            return res.ok;
+          } catch (err) {
+            return false;
           }
-          return { ok: false, status: 0 };
         },
 
         async readFirestore(tripId) {
-          const url = `${FIRESTORE_BASE}/trips/${encodeURIComponent(tripId)}`;
-          const res = await this.fetchJsonTimeout(url);
-          if (res.ok && res.data && res.data.fields) {
-            return { ok: true, status: res.status, data: decodeFirestoreDoc(res.data) };
+          try {
+            const res = await fetch(`${FIRESTORE_BASE_URL}/trips/${encodeURIComponent(tripId)}`, { cache: 'no-store' });
+            if (!res.ok) return { ok: false, status: res.status, data: null };
+            const doc = await res.json();
+            return { ok: true, status: res.status, data: decodeFirestoreDoc(doc) };
+          } catch (err) {
+            return { ok: false, status: 0, data: null };
           }
-          return { ok: false, status: res.status, data: null };
         },
 
         async writeFirestore(tripId, payload) {
-          const url = `${FIRESTORE_BASE}/trips/${encodeURIComponent(tripId)}`;
-          const fields = {};
-          Object.keys(payload).forEach(k => {
-            if (payload[k] !== undefined) fields[k] = encodeFsVal(payload[k]);
-          });
-          return this.fetchJsonTimeout(url, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ fields })
-          });
+          try {
+            const fields = {};
+            Object.keys(payload).forEach(k => {
+              if (payload[k] !== undefined) fields[k] = toFirestoreValue(payload[k]);
+            });
+            const res = await fetch(`${FIRESTORE_BASE_URL}/trips/${encodeURIComponent(tripId)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ fields })
+            });
+            return res.ok;
+          } catch (err) {
+            return false;
+          }
         },
 
-        // 上傳最新資料至 RTDB + Firestore 雙軌並留存雲端歷史備份
-        async push(currentData, reason = '自動同步') {
-          const now = Date.now();
-          currentData.updatedAt = now;
-          this.lastPushTs = now;
-          setLocalTs(currentTripId, now);
-          saveLocalState();
-
-          const envelope = {
-            updatedAt: now,
-            clientId: SESSION_CLIENT_ID,
-            reason,
-            payload: currentData
-          };
-
-          this.setStatus('syncing', '正在同步至雲端...');
+        async pull(manual = false) {
+          if (manual) this.setStatus('syncing', '正在拉取雲端最新進度...');
           const safeId = encodeURIComponent(currentTripId);
-
           const [rtdbRes, fsRes] = await Promise.all([
-            this.writeRTDB(`trips/${safeId}`, envelope),
-            this.writeFirestore(currentTripId, envelope)
+            this.readRTDB(`trips/${safeId}`),
+            this.readFirestore(currentTripId)
           ]);
 
-          const okEngines = [];
-          if (rtdbRes.ok) okEngines.push('RTDB');
-          if (fsRes.ok) okEngines.push('Firestore');
-
-          if (okEngines.length > 0) {
-            this.lastCloudTs = now;
-            setLocalDirty(currentTripId, false);
-            // 若含實質內容，順便留一份雲端歷史還原點（不阻塞主流程）
-            if (hasSubstantialContent(currentData) && rtdbRes.ok) {
-              this.writeRTDB(`trips/_history/${safeId}/${now}`, envelope).catch(() => {});
-            }
-            this.setStatus(
-              'online',
-              '雲端即時同步中',
-              `專案：${FIREBASE_PROJECT_ID}｜成功同步：${okEngines.join(' + ')}｜最後上傳：${formatTimeNow(now)}`
-            );
-            this.markTime('已同步');
-            return true;
+          const candidates = [];
+          if (rtdbRes.ok && rtdbRes.data) {
+            const ext = extractTripData(rtdbRes.data);
+            if (ext) candidates.push({ src: 'RTDB', data: normalizeState(ext) });
+          }
+          if (fsRes.ok && fsRes.data) {
+            const ext = extractTripData(fsRes.data);
+            if (ext) candidates.push({ src: 'Firestore', data: normalizeState(ext) });
           }
 
-          this.setStatus(
-            'offline',
-            '本機已存檔（待連網同步）',
-            `專案：${FIREBASE_PROJECT_ID}｜RTDB(${rtdbRes.status}) Firestore(${fsRes.status})｜已安全存於本機`
-          );
-          return false;
+          if (candidates.length === 0) {
+            const connected = rtdbRes.ok || fsRes.ok;
+            this.setStatus(
+              connected ? 'ok' : 'err',
+              connected ? '雲端即時同步中' : '離線模式（僅本機儲存）',
+              connected ? '連線正常｜雲端尚無資料' : `無法連線 (RTDB:${rtdbRes.status} / FS:${fsRes.status})`
+            );
+            if (manual) showToast(connected ? '☁️ 已連線雲端，目前無更新資料' : '⚠️ 無法連線雲端，請檢查網路');
+            return false;
+          }
+
+          // 挑選最新且有內容的雲端版本
+          candidates.sort((a, b) => (b.data.updatedAt || 0) - (a.data.updatedAt || 0));
+          const best = candidates[0];
+          const incoming = best.data;
+          const localTs = Number(state.updatedAt) || 0;
+          const incomingTs = Number(incoming.updatedAt) || 0;
+
+          // 保護：若剛推送完且雲端時間較舊，避免覆蓋本機最新修改
+          const shouldApply = incomingTs > localTs || (manual && incomingTs >= localTs && hasSubstantialContent(incoming));
+          const preventWipe = hasSubstantialContent(state) && !hasSubstantialContent(incoming) && !manual;
+
+          if (shouldApply && !preventWipe) {
+            const keepDay = state.activeDay;
+            const keepInfo = state.infoExpanded;
+            state = incoming;
+            state.activeDay = keepDay < state.days.length ? keepDay : 0;
+            state.infoExpanded = keepInfo;
+            saveLocalState();
+            applyThemeAndColors();
+            renderAll();
+            if (!manual) showToast('☁️ 已即時同步最新變更');
+          }
+
+          this.setStatus('ok', '雲端即時同步中', `最新來源：${best.src}｜時間：${formatTimeNow(incomingTs || Date.now())}`);
+          if (manual) showToast('✅ 已完成雲端同步檢查');
+          return true;
         },
 
-        // 從雙軌雲端拉取最新資料並智慧比對，絕不覆蓋剛存好的較新修改
-        async pull(manual = false) {
-          if (this.isPulling) return false;
-          this.isPulling = true;
-          if (manual) this.setStatus('syncing', '正在拉取雲端最新資料...');
+        async push(data, reason = '') {
+          this.setStatus('syncing', '同步上傳至雲端...');
+          const safeId = encodeURIComponent(currentTripId);
+          const payload = JSON.parse(JSON.stringify(data));
+          payload.updatedAt = Number(payload.updatedAt) || Date.now();
+          this.lastPushTs = payload.updatedAt;
 
-          try {
-            const safeId = encodeURIComponent(currentTripId);
-            const [rtdbRes, fsRes] = await Promise.all([
-              this.readRTDB(`trips/${safeId}`),
-              this.readFirestore(currentTripId)
-            ]);
+          const [rtdbOk, fsOk] = await Promise.all([
+            this.writeRTDB(`trips/${safeId}`, payload),
+            this.writeFirestore(currentTripId, payload)
+          ]);
 
-            const candidates = [];
-            const pushCand = (source, raw) => {
-              const extracted = extractTripData(raw);
-              if (!extracted) return;
-              const norm = normalizeState(extracted);
-              const ts = Number((raw && raw.updatedAt) || extracted.updatedAt || 0);
-              const clientId = (raw && raw.clientId) || '';
-              candidates.push({ source, norm, ts, clientId, hasContent: hasSubstantialContent(norm) });
-            };
-
-            if (rtdbRes.ok && rtdbRes.data) pushCand('RTDB', rtdbRes.data);
-            if (fsRes.ok && fsRes.data) pushCand('Firestore', fsRes.data);
-
-            const onlineSources = [];
-            if (rtdbRes.ok) onlineSources.push('RTDB');
-            if (fsRes.ok) onlineSources.push('Firestore');
-
-            if (candidates.length === 0) {
-              // 雲端沒有此行程資料：若本機有尚未上傳的資料則自動推上去，否則維持待命
-              if (getLocalDirty(currentTripId) && hasSubstantialContent(state)) {
-                await this.push(state, '補傳本機資料');
-              } else {
-                this.setStatus(
-                  onlineSources.length ? 'online' : 'offline',
-                  onlineSources.length ? '雲端即時同步中' : '離線模式（本機運作）',
-                  `專案：${FIREBASE_PROJECT_ID}｜連線：${onlineSources.join(' + ') || '無'}｜雲端尚無資料`
-                );
-              }
-              return false;
-            }
-
-            // 挑選最理想雲端版本：有內容優先 > 時間戳最新
-            candidates.sort((a, b) => {
-              if (a.hasContent !== b.hasContent) return a.hasContent ? -1 : 1;
-              return b.ts - a.ts;
+          // 若有實質修改，順便寫入雲端歷史留檔
+          if (rtdbOk && reason && hasSubstantialContent(payload)) {
+            this.writeRTDB(`trips/_history/${safeId}/${payload.updatedAt}`, {
+              reason,
+              updatedAt: payload.updatedAt,
+              state: payload
             });
-            const best = candidates[0];
+          }
 
-            const localTs = Math.max(this.lastPushTs, getLocalTs(currentTripId), state.updatedAt || 0);
-            const localHas = hasSubstantialContent(state);
-            const localDirty = getLocalDirty(currentTripId);
+          const anyOk = rtdbOk || fsOk;
+          this.setStatus(
+            anyOk ? 'ok' : 'err',
+            anyOk ? '雲端即時同步中' : '同步失敗（已存於本機）',
+            `RTDB:${rtdbOk ? 'OK' : '失敗'} / Firestore:${fsOk ? 'OK' : '失敗'}`
+          );
+          return anyOk;
+        },
 
-            // 🛡️ 防覆蓋保護：若本機剛存檔或未上傳且比雲端更新，則把本機最新資料補傳回雲端
-            if (localDirty && localHas && localTs >= best.ts) {
-              await this.push(state, '自動補傳較新修改');
-              return false;
-            }
-
-            // 🛡️ 防空資料覆蓋：絕不讓雲端空殼覆蓋本機已有內容
-            if (localHas && !best.hasContent) {
-              this.setStatus('online', '雲端即時同步中', `已保護本機資料不被空檔覆蓋`);
-              return false;
-            }
-
-            // 若雲端版本比本機新（或本機為空、或手動拉取且版本不同）
-            const shouldApply =
-              (!localHas && best.hasContent) ||
-              (best.ts > localTs + 500) ||
-              (manual && best.ts > 0 && best.ts !== localTs);
-
-            if (shouldApply) {
-              const keepActiveDay = state.activeDay;
-              const keepInfoExpanded = state.infoExpanded;
-              state = best.norm;
-              state.activeDay = Math.min(keepActiveDay, Math.max(state.days.length - 1, 0));
-              state.infoExpanded = keepInfoExpanded;
-              this.lastCloudTs = best.ts;
-              setLocalTs(currentTripId, best.ts);
-              setLocalDirty(currentTripId, false);
-              saveLocalState();
-              renderAll();
-              applyThemeAndColors();
-              if (best.clientId !== SESSION_CLIENT_ID || manual) {
-                showToast(`☁️ 已同步最新變更（${best.source}）`);
-              }
-            }
-
-            this.setStatus(
-              'online',
-              '雲端即時同步中',
-              `專案：${FIREBASE_PROJECT_ID}｜來源：${onlineSources.join(' + ')}｜最後檢查：${formatTimeNow()}`
-            );
-            this.markTime('已同步');
-            return true;
-          } finally {
-            this.isPulling = false;
+        flushPending() {
+          if (this.debounceTimer) {
+            clearTimeout(this.debounceTimer);
+            this.debounceTimer = null;
+          }
+          if (this.pendingPushData) {
+            const d = this.pendingPushData;
+            const r = this.pendingPushReason;
+            this.pendingPushData = null;
+            this.pendingPushReason = '';
+            this.push(d, r);
           }
         },
 
         startLifecycle() {
-          if (this.pollTimer) clearInterval(this.pollTimer);
-          // 初次連線先只讀拉取比對
           this.pull(false);
 
-          // 每 8 秒低耗電輪詢同步（解決手機休眠 WebSocket 斷線問題）
-          this.pollTimer = setInterval(() => {
-            if (document.visibilityState === 'visible') {
-              this.pull(false);
-            }
-          }, 8000);
-
-          // 切回瀏覽器或解鎖螢幕瞬間自動同步
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'hidden') {
-              if (syncDebounceTimer) {
-                clearTimeout(syncDebounceTimer);
-                syncDebounceTimer = null;
-                this.push(state, '切換背景立即存檔');
-              }
+              this.flushPending();
             } else {
               this.pull(false);
             }
           });
+          window.addEventListener('focus', () => this.pull(false));
+          window.addEventListener('online', () => this.pull(false));
+          window.addEventListener('pagehide', () => this.flushPending());
+          window.addEventListener('beforeunload', () => this.flushPending());
 
-          window.addEventListener('online', () => {
-            if (getLocalDirty(currentTripId)) {
-              this.push(state, '恢復連線自動補傳');
-            } else {
+          if (this.pollTimer) clearInterval(this.pollTimer);
+          this.pollTimer = setInterval(() => {
+            if (document.visibilityState === 'visible' && !this.pendingPushData) {
               this.pull(false);
             }
-          });
+          }, 15000);
         }
       };
 
-      // 統一存檔入口（先寫入本機，再即時或節流上傳雲端）
-      function saveState(immediate = false, reason = '編輯行程') {
-        const now = Date.now();
-        state.updatedAt = now;
-        setLocalTs(currentTripId, now);
-        setLocalDirty(currentTripId, true);
+      /* ---------------------------------------------------------
+         6. 統一存檔入口（本機落盤 + 歷史快照 + 雲端雙軌上傳）
+         --------------------------------------------------------- */
+      async function saveState(immediate = false, reason = '') {
+        state.updatedAt = Date.now();
         saveLocalState();
-
-        if (hasSubstantialContent(state)) {
+        if (immediate && reason) {
           HistoryManager.record(reason, state);
         }
-
+        if (CloudSync.debounceTimer) {
+          clearTimeout(CloudSync.debounceTimer);
+          CloudSync.debounceTimer = null;
+        }
         if (immediate) {
-          if (syncDebounceTimer) {
-            clearTimeout(syncDebounceTimer);
-            syncDebounceTimer = null;
-          }
-          return CloudSync.push(state, reason);
+          CloudSync.pendingPushData = null;
+          CloudSync.pendingPushReason = '';
+          return await CloudSync.push(state, reason);
         }
-
-        if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
-        syncDebounceTimer = setTimeout(() => {
-          syncDebounceTimer = null;
-          CloudSync.push(state, reason);
-        }, 500);
-        return Promise.resolve(true);
+        CloudSync.pendingPushData = state;
+        CloudSync.pendingPushReason = reason;
+        CloudSync.debounceTimer = setTimeout(() => {
+          CloudSync.flushPending();
+        }, 1200);
+        return true;
       }
 
       /* ---------------------------------------------------------
-         6. 局部反白選字調色核心（支援桌機與手機觸控選取）
+         7. 日本多層地標定位 ＋ 開車 / 走路時間自動計算引擎
          --------------------------------------------------------- */
-      let lastSavedRange = null;
-      let lastRangeEditor = null;
+      const geocodeCache = new Map();
 
-      function captureSelectionIfInside(editorEl) {
-        const sel = window.getSelection();
-        if (!sel || sel.rangeCount === 0) return;
-        const range = sel.getRangeAt(0);
-        if (editorEl && editorEl.contains(range.commonAncestorContainer)) {
-          lastSavedRange = range.cloneRange();
-          lastRangeEditor = editorEl;
-        }
-      }
-
-      document.addEventListener('selectionchange', () => {
-        const sel = window.getSelection();
-        if (!sel || sel.rangeCount === 0) return;
-        const node = sel.anchorNode;
-        const el = node && (node.nodeType === 1 ? node : node.parentElement);
-        const editor = el && el.closest('.note-rich-editor');
-        if (editor) {
-          lastSavedRange = sel.getRangeAt(0).cloneRange();
-          lastRangeEditor = editor;
-        }
-      });
-
-      // 套用顏色到反白選取的局部文字
-      function applyPartialColorToEditor(editorEl, color) {
-        if (!editorEl) return false;
-        editorEl.focus();
-        const sel = window.getSelection();
-
-        // 若因點擊按鈕或打開系統色盤導致選取遺失，自動還原剛才選取的文字範圍
-        if (lastRangeEditor === editorEl && lastSavedRange) {
-          sel.removeAllRanges();
-          sel.addRange(lastSavedRange);
-        }
-
-        if (!sel || sel.rangeCount === 0 || sel.isCollapsed) {
-          showToast('💡 請先反白選取想上色的那幾個字，再點色票喔！');
-          return false;
-        }
-
-        const range = sel.getRangeAt(0);
-        if (!editorEl.contains(range.commonAncestorContainer)) {
-          showToast('💡 請先在筆記框內反白選取文字');
-          return false;
-        }
-
-        try {
-          if (!color) {
-            // 還原原色：移除選區內 span 顏色並替換為純文字片段
-            const text = range.toString();
-            range.deleteContents();
-            const textNode = document.createTextNode(text);
-            range.insertNode(textNode);
-            range.selectNode(textNode);
-          } else {
-            const frag = range.extractContents();
-            // 清除選區內層原有的顏色，讓新顏色確實覆蓋
-            frag.querySelectorAll('span, font').forEach(sp => {
-              sp.style.color = '';
-              sp.removeAttribute('color');
-            });
-            const span = document.createElement('span');
-            span.style.color = color;
-            span.appendChild(frag);
-            range.insertNode(span);
-            range.selectNodeContents(span);
-          }
-          sel.removeAllRanges();
-          sel.addRange(range);
-          lastSavedRange = range.cloneRange();
-          lastRangeEditor = editorEl;
-          return true;
-        } catch (err) {
-          console.warn('套用局部顏色失敗:', err);
-          return false;
-        }
-      }
-
-      function buildNoteColorToolbarHtml(targetAttr) {
-        const btns = NOTE_COLOR_PRESETS.map(p => {
-          if (!p.color) {
-            return `<button type="button" data-note-color="" ${targetAttr} title="還原選取文字原色" class="note-color-btn px-2 h-6 rounded-full text-[10px] font-bold bg-card border border-card text-main active:scale-90 transition">原色</button>`;
-          }
-          return `<button type="button" data-note-color="${p.color}" ${targetAttr} title="${p.label}" class="note-color-btn w-5 h-5 rounded-full border border-white/80 shadow-xs active:scale-90 transition" style="background-color:${p.color}"></button>`;
-        }).join('');
-        return `
-          <span class="text-[10px] text-muted mr-0.5 select-none">選字上色:</span>
-          ${btns}
-          <label title="自由調色盤" class="w-5 h-5 rounded-full border border-card overflow-hidden cursor-pointer flex items-center justify-center text-[10px]" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);">
-            <input type="color" class="note-color-picker opacity-0 w-full h-full cursor-pointer" ${targetAttr} />
-          </label>
-        `;
-      }
-
-      /* ---------------------------------------------------------
-         7. Google Maps 開車／走路時間自動計算與多重備援地標定位
-         --------------------------------------------------------- */
-      const geocodeCache = {};
-
-      async function fetchJsonFast(url, timeoutMs = 5500) {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-        try {
-          const res = await fetch(url, { signal: ctrl.signal });
-          if (!res.ok) return null;
-          return await res.json();
-        } catch (e) {
-          return null;
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
-      function isJapanCoord(lat, lng) {
-        return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 24 && lat <= 46 && lng >= 122 && lng <= 146;
-      }
-
-      function isSetouchiRegion(lat, lng) {
-        return lat >= 32.8 && lat <= 35.8 && lng >= 130.8 && lng <= 135.6;
-      }
-
-      // 依序透過 Photon(OSM) → 日本國土地理院 GSI → Nominatim 查詢日本精確座標
-      async function geocodeSingleQuery(q) {
-        const query = String(q || '').trim();
-        if (!query || query.length < 2) return null;
-        if (geocodeCache[query] !== undefined) return geocodeCache[query];
-
-        // 1. Photon (Komoot / OSM)：支援中/日/英地標、餐廳、飯店，並偏向廣島・倉敷區域
-        const photonData = await fetchJsonFast(
-          `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=34.45&lon=133.1&limit=5`
-        );
-        if (photonData && Array.isArray(photonData.features) && photonData.features.length > 0) {
-          const validPts = photonData.features
-            .map(f => {
-              const coords = f && f.geometry && f.geometry.coordinates;
-              if (!Array.isArray(coords) || coords.length < 2) return null;
-              const lng = Number(coords[0]);
-              const lat = Number(coords[1]);
-              return isJapanCoord(lat, lng) ? { lat, lng } : null;
-            })
-            .filter(Boolean);
-          const pick = validPts.find(p => isSetouchiRegion(p.lat, p.lng)) || validPts[0];
-          if (pick) {
-            geocodeCache[query] = pick;
-            return pick;
+      function extractCoordsFromText(text) {
+        const s = String(text || '');
+        const patterns = [
+          /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+          /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+          /[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/,
+          /\b(3[0-9]\.\d{3,}),\s*(13\d\.\d{3,})\b/
+        ];
+        for (const re of patterns) {
+          const m = s.match(re);
+          if (m) {
+            const lat = parseFloat(m[1]);
+            const lng = parseFloat(m[2]);
+            if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+              return { lat, lng };
+            }
           }
         }
-
-        // 2. 日本國土地理院 GSI 官方地理編碼 API（解析日本地址與日文地名極準、無頻率封鎖）
-        const jaQuery = toJapanesePlaceQuery(query);
-        const gsiData = await fetchJsonFast(
-          `https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(jaQuery)}`
-        );
-        if (Array.isArray(gsiData) && gsiData.length > 0) {
-          const validPts = gsiData
-            .map(f => {
-              const coords = f && f.geometry && f.geometry.coordinates;
-              if (!Array.isArray(coords) || coords.length < 2) return null;
-              const lng = Number(coords[0]);
-              const lat = Number(coords[1]);
-              return isJapanCoord(lat, lng) ? { lat, lng } : null;
-            })
-            .filter(Boolean);
-          const pick = validPts.find(p => isSetouchiRegion(p.lat, p.lng)) || validPts[0];
-          if (pick) {
-            geocodeCache[query] = pick;
-            return pick;
-          }
-        }
-
-        // 3. OpenStreetMap Nominatim 備援（不帶自訂 header 避免 CORS 預檢失敗，並鎖定日本區域）
-        const nomData = await fetchJsonFast(
-          `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=jp&viewbox=131.5,35.2,134.5,33.8&q=${encodeURIComponent(jaQuery)}`
-        );
-        if (Array.isArray(nomData) && nomData.length > 0) {
-          const validPts = nomData
-            .map(r => {
-              const lat = parseFloat(r.lat);
-              const lng = parseFloat(r.lon);
-              return isJapanCoord(lat, lng) ? { lat, lng } : null;
-            })
-            .filter(Boolean);
-          const pick = validPts.find(p => isSetouchiRegion(p.lat, p.lng)) || validPts[0];
-          if (pick) {
-            geocodeCache[query] = pick;
-            return pick;
-          }
-        }
-
-        geocodeCache[query] = null;
         return null;
       }
 
-      // 依當日其他站點推測區域提示（讓單打店名或景點名也能精準定位）
-      function inferRegionHint(item) {
-        const day = state.days[state.activeDay] || { items: [] };
-        const pool = `${item.location || ''} ${item.title || ''} ` +
-          (day.items || []).map(x => `${x.location || ''} ${x.title || ''}`).join(' ');
-        if (/倉敷|美觀|美観|兒島|児島/.test(pool)) return '倉敷';
-        if (/宮島|嚴島|厳島|彌山|弥山/.test(pool)) return '宮島';
-        if (/岡山|後樂園|後楽園/.test(pool)) return '岡山';
-        if (/尾道|千光寺/.test(pool)) return '尾道';
-        if (/岩國|岩国|錦帶橋|錦帯橋/.test(pool)) return '岩国';
-        return '広島';
+      function matchKnownPlace(text) {
+        const norm = String(text || '').toLowerCase().replace(/\s+/g, '');
+        if (!norm) return null;
+        for (const place of KNOWN_PLACES) {
+          for (const k of place.keys) {
+            if (norm.includes(k.toLowerCase().replace(/\s+/g, ''))) {
+              return { lat: place.lat, lng: place.lng };
+            }
+          }
+        }
+        return null;
+      }
+
+      function normalizeJapanPlaceQuery(raw) {
+        let s = String(raw || '').trim();
+        s = s.replace(/〒\s*\d{3}-?\d{4}/g, ' ');
+        s = s.replace(/^(早餐|午餐|晚餐|宵夜|下午茶|飯店|住宿|Check-in|Check-out|集合|出發|前往)[：:\s]+/i, '');
+        s = s.replace(/[（(][^）)]*[）)]/g, ' ');
+        const tc2jp = [
+          ['廣島', '広島'], ['嚴島', '厳島'], ['車站', '駅'], ['站', '駅'],
+          ['觀', '観'], ['樂園', '楽園'], ['美術館', '美術館'], ['鐵', '鉄'],
+          ['灣', '湾'], ['國', '国'], ['區', '区'], ['縣', '県'],
+          ['濱', '浜'], ['櫻', '桜'], ['澤', '沢'], ['瀨戶', '瀬戸'],
+          ['飯店', 'ホテル'], ['大飯店', 'ホテル'], ['公園', '公園'],
+          ['廣島燒', 'お好み焼き'], ['倉敷美觀', '倉敷美観'], ['彌山', '弥山'],
+          ['錦帶橋', '錦帯橋'], ['兒島', '児島'], ['東橫INN', '東横INN']
+        ];
+        tc2jp.forEach(([a, b]) => { s = s.split(a).join(b); });
+        return s.replace(/\s+/g, ' ').trim();
       }
 
       async function resolveStopCoords(item) {
         if (!item) return null;
-        const existLat = Number(item.lat);
-        const existLng = Number(item.lng);
-        if (Number.isFinite(existLat) && Number.isFinite(existLng) && isJapanCoord(existLat, existLng)) {
-          return { lat: existLat, lng: existLng };
+        if (Number.isFinite(item.lat) && Number.isFinite(item.lng)) {
+          return { lat: item.lat, lng: item.lng };
+        }
+        const combined = `${item.location || ''} ${item.title || ''}`.trim();
+        if (!combined) return null;
+
+        // 1. 直接解析 Google Maps 網址或經緯度
+        const direct = extractCoordsFromText(combined);
+        if (direct) {
+          item.lat = direct.lat;
+          item.lng = direct.lng;
+          return direct;
         }
 
-        // 層級 0：檢查地點或標題是否直接帶有座標或 Google Maps 座標網址
-        const directCoords = extractCoordsFromText(`${item.location || ''} ${item.title || ''}`);
-        if (directCoords) {
-          item.lat = directCoords.lat;
-          item.lng = directCoords.lng;
-          return directCoords;
+        // 2. 內建廣島・宮島・倉敷・岡山常用地標庫
+        const known = matchKnownPlace(item.location) || matchKnownPlace(item.title) || matchKnownPlace(combined);
+        if (known) {
+          item.lat = known.lat;
+          item.lng = known.lng;
+          return known;
         }
 
-        // 層級 1：建立多組候選查詢詞（清理後地點、日文化地點、清理後標題、日文化標題、加城市提示）
-        const rawLoc = String(item.location || '').trim();
-        const rawTitle = String(item.title || '').trim();
-        const cleanLoc = cleanPlaceQuery(rawLoc);
-        const cleanTitle = cleanPlaceQuery(rawTitle);
+        const queries = Array.from(new Set([
+          normalizeJapanPlaceQuery(item.location),
+          normalizeJapanPlaceQuery(item.title),
+          normalizeJapanPlaceQuery(combined)
+        ].filter(Boolean)));
 
-        // 先試內建精準地標表（地點優先，再標題）
-        const knownLoc = cleanLoc ? matchKnownPlace(cleanLoc) : null;
-        if (knownLoc) {
-          item.lat = knownLoc.lat;
-          item.lng = knownLoc.lng;
-          return knownLoc;
-        }
-        const knownTitle = cleanTitle ? matchKnownPlace(cleanTitle) : null;
-        if (knownTitle) {
-          item.lat = knownTitle.lat;
-          item.lng = knownTitle.lng;
-          return knownTitle;
-        }
-
-        // 層級 2：線上多重地理編碼（Photon + 日本 GSI + Nominatim）
-        const regionHint = inferRegionHint(item);
-        const queries = [];
-        const pushQ = (q) => {
-          const trimmed = String(q || '').trim();
-          if (trimmed && trimmed.length >= 2 && !queries.includes(trimmed)) queries.push(trimmed);
-        };
-
-        if (cleanLoc) {
-          pushQ(cleanLoc);
-          pushQ(toJapanesePlaceQuery(cleanLoc));
-          // 若地點是完整日本地址，也拆出町名以前做備援（例如去掉門牌樓層）
-          const addrPrefix = toJapanesePlaceQuery(cleanLoc).replace(/[0-9０-９\-－ー丁目番地号]+.*$/, '').trim();
-          if (addrPrefix && addrPrefix.length >= 4) pushQ(addrPrefix);
-        }
-        if (cleanTitle) {
-          pushQ(cleanTitle);
-          pushQ(toJapanesePlaceQuery(cleanTitle));
-          if (!/広島|廣島|倉敷|岡山|宮島|尾道|岩国|岩國|呉|吳|福山/.test(cleanTitle)) {
-            pushQ(`${regionHint} ${toJapanesePlaceQuery(cleanTitle)}`);
+        for (const q of queries) {
+          if (geocodeCache.has(q)) {
+            const cached = geocodeCache.get(q);
+            if (cached) {
+              item.lat = cached.lat;
+              item.lng = cached.lng;
+              return cached;
+            }
+            continue;
           }
-        }
-        // 拆解以空白、斜線、＆、＋分隔的複合行程名稱（例如「原爆圓頂 & 和平公園」）
-        const splitTokens = `${cleanLoc} ${cleanTitle}`
-          .split(/[&＆+＋/／、,，|｜→➔]+/)
-          .map(t => t.trim())
-          .filter(t => t.length >= 2);
-        splitTokens.forEach(tok => {
-          pushQ(toJapanesePlaceQuery(tok));
-          if (!/広島|廣島|倉敷|岡山|宮島|尾道/.test(tok)) {
-            pushQ(`${regionHint} ${toJapanesePlaceQuery(tok)}`);
-          }
-        });
 
-        for (const q of queries.slice(0, 7)) {
-          const pt = await geocodeSingleQuery(q);
-          if (pt) {
-            item.lat = pt.lat;
-            item.lng = pt.lng;
-            return pt;
-          }
-        }
+          // 3. Photon (OSM) — 以廣島/倉敷中心點加權
+          try {
+            const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=34.45&lon=133.1&limit=3`);
+            if (res.ok) {
+              const json = await res.json();
+              const feat = (json.features || []).find(f => {
+                const c = f.geometry && f.geometry.coordinates;
+                return c && c[1] >= 30 && c[1] <= 46 && c[0] >= 127 && c[0] <= 146;
+              });
+              if (feat) {
+                const pt = { lat: feat.geometry.coordinates[1], lng: feat.geometry.coordinates[0] };
+                geocodeCache.set(q, pt);
+                item.lat = pt.lat;
+                item.lng = pt.lng;
+                return pt;
+              }
+            }
+          } catch (e) {}
 
+          // 4. 日本國土地理院 (GSI) 官方地址查詢
+          try {
+            const res = await fetch(`https://msearch.gsi.go.jp/address-search/AddressSearch?q=${encodeURIComponent(q)}`);
+            if (res.ok) {
+              const arr = await res.json();
+              if (Array.isArray(arr) && arr.length > 0 && arr[0].geometry && arr[0].geometry.coordinates) {
+                const c = arr[0].geometry.coordinates;
+                const pt = { lat: c[1], lng: c[0] };
+                geocodeCache.set(q, pt);
+                item.lat = pt.lat;
+                item.lng = pt.lng;
+                return pt;
+              }
+            }
+          } catch (e) {}
+
+          // 5. OpenStreetMap Nominatim 備援
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&countrycodes=jp&limit=1&q=${encodeURIComponent(q)}`);
+            if (res.ok) {
+              const arr = await res.json();
+              if (Array.isArray(arr) && arr.length > 0) {
+                const pt = { lat: parseFloat(arr[0].lat), lng: parseFloat(arr[0].lon) };
+                if (Number.isFinite(pt.lat) && Number.isFinite(pt.lng)) {
+                  geocodeCache.set(q, pt);
+                  item.lat = pt.lat;
+                  item.lng = pt.lng;
+                  return pt;
+                }
+              }
+            }
+          } catch (e) {}
+
+          geocodeCache.set(q, null);
+        }
         return null;
+      }
+
+      function getGoogleMapsRouteUrl(fromItem, toItem, mode = 'driving') {
+        const travelmode = mode === 'walking' ? 'walking' : 'driving';
+        const origin = Number.isFinite(fromItem.lat) && Number.isFinite(fromItem.lng)
+          ? `${fromItem.lat},${fromItem.lng}`
+          : `${fromItem.location || fromItem.title} Japan`;
+        const dest = Number.isFinite(toItem.lat) && Number.isFinite(toItem.lng)
+          ? `${toItem.lat},${toItem.lng}`
+          : `${toItem.location || toItem.title} Japan`;
+        return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=${travelmode}`;
       }
 
       function haversineKm(a, b) {
@@ -2014,137 +1748,156 @@
         const dLng = (b.lng - a.lng) * Math.PI / 180;
         const s = Math.sin(dLat / 2) ** 2 +
           Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
-        return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+        return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
       }
 
-      function formatDurationLabel(mins, km, mode = 'driving') {
-        const m = Math.max(1, Math.round(mins));
-        const distText = km < 1 ? `${Math.max(10, Math.round(km * 1000))} m` : `${km.toFixed(1)} km`;
-        const prefix = mode === 'walking' ? '🚶 走路' : '🚗 開車';
-        if (m >= 60) {
-          const h = Math.floor(m / 60);
-          const rem = m % 60;
-          return `${prefix} · 約 ${h} 小時 ${rem > 0 ? rem + ' 分鐘' : ''} (${distText})`.replace(/\s+/g, ' ');
-        }
-        return `${prefix} · 約 ${m} 分鐘 (${distText})`;
+      function formatDurationLabel(minutes, km, mode = 'driving') {
+        const mins = Math.max(1, Math.round(minutes));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        const timeStr = h > 0 ? (m > 0 ? `${h} 小時 ${m} 分鐘` : `${h} 小時`) : `${mins} 分鐘`;
+        const distStr = km < 1 ? `${Math.max(50, Math.round(km * 1000))} m` : `${km.toFixed(1)} km`;
+        return mode === 'walking'
+          ? `🚶 走路 · 約 ${timeStr} (${distStr})`
+          : `🚗 開車 · 約 ${timeStr} (${distStr})`;
       }
 
-      async function calculateTransitDetailed(itemA, itemB, mode = 'driving') {
-        const ptA = await resolveStopCoords(itemA);
-        if (!ptA) return { text: null, missingStop: itemA.title || itemA.location || '起點' };
-        const ptB = await resolveStopCoords(itemB);
-        if (!ptB) return { text: null, missingStop: itemB.title || itemB.location || '終點' };
+      async function calculateTransitDetailed(fromItem, toItem, mode = 'driving') {
+        const ptA = await resolveStopCoords(fromItem);
+        if (!ptA) return { text: '', missingStop: fromItem.title || fromItem.location || '起點' };
+        const ptB = await resolveStopCoords(toItem);
+        if (!ptB) return { text: '', missingStop: toItem.title || toItem.location || '終點' };
 
-        const straight = haversineKm(ptA, ptB);
-        if (straight < 0.03) {
-          return {
-            text: mode === 'walking' ? '🚶 走路 · 約 1 分鐘 (鄰近)' : '🚗 開車 · 約 1 分鐘 (鄰近)',
-            missingStop: null
-          };
-        }
-
-        if (mode === 'walking') {
-          // 1. 優先使用 OSM 專屬步行路網計算實際步道距離與走路時間（附 5 秒逾時保護）
-          const footData = await fetchJsonFast(
-            `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}?overview=false`,
-            5000
-          );
-          if (footData && footData.routes && footData.routes[0]) {
-            const distKm = footData.routes[0].distance / 1000;
-            const rawMin = footData.routes[0].duration / 60;
-            const estMin = Math.max(1, (distKm / 4.5) * 60);
-            const finalMin = (rawMin > estMin * 0.6 && rawMin < estMin * 1.6) ? rawMin : estMin;
-            return { text: formatDurationLabel(finalMin, distKm, 'walking'), missingStop: null };
+        const profile = mode === 'walking' ? 'foot' : 'driving';
+        try {
+          const url = `https://router.project-osrm.org/route/v1/${profile}/${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}?overview=false`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const json = await res.json();
+            if (json.routes && json.routes[0]) {
+              const km = (json.routes[0].distance || 0) / 1000;
+              // OSRM foot 有時速度偏快，依實際步行約 4.5 km/h 校準更貼近 Google Maps
+              const mins = mode === 'walking'
+                ? Math.max((json.routes[0].duration || 0) / 60, (km / 4.5) * 60)
+                : (json.routes[0].duration || 0) / 60;
+              return { text: formatDurationLabel(mins, km, mode), missingStop: '' };
+            }
           }
+        } catch (e) {}
 
-          // 2. 備援：以 OSRM 實際道路距離搭配 Google Maps 步行時速 4.5 km/h 計算
-          const roadData = await fetchJsonFast(
-            `https://router.project-osrm.org/route/v1/driving/${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}?overview=false`,
-            5000
-          );
-          if (roadData && roadData.routes && roadData.routes[0]) {
-            const distKm = roadData.routes[0].distance / 1000;
-            const walkMin = (distKm / 4.5) * 60 + 1;
-            return { text: formatDurationLabel(walkMin, distKm, 'walking'), missingStop: null };
-          }
-
-          // 3. 離線備援：直線距離係數 1.22x 與步行時速 4.5 km/h 估算
-          const walkKm = Math.max(0.05, straight * 1.22);
-          const estMin = (walkKm / 4.5) * 60 + 1;
-          return { text: formatDurationLabel(estMin, walkKm, 'walking'), missingStop: null };
-        }
-
-        // 開車模式：優先使用 OSRM 實際道路網計算開車時間與公里數
-        const driveData = await fetchJsonFast(
-          `https://router.project-osrm.org/route/v1/driving/${ptA.lng},${ptA.lat};${ptB.lng},${ptB.lat}?overview=false`,
-          5000
-        );
-        if (driveData && driveData.routes && driveData.routes[0]) {
-          const durMin = driveData.routes[0].duration / 60;
-          const distKm = driveData.routes[0].distance / 1000;
-          return { text: formatDurationLabel(durMin, distKm, 'driving'), missingStop: null };
-        }
-
-        // 開車離線備援：以日本實際道路係數 (1.28x) 與平均時速估算
-        const roadKm = Math.max(0.2, straight * 1.28);
-        const speedKmh = roadKm > 25 ? 62 : (roadKm > 8 ? 38 : 26);
-        const estMin = (roadKm / speedKmh) * 60 + 2;
-        return { text: formatDurationLabel(estMin, roadKm, 'driving'), missingStop: null };
-      }
-
-      async function calculateTransitBetween(itemA, itemB, mode = 'driving') {
-        const res = await calculateTransitDetailed(itemA, itemB, mode);
-        return res.text;
-      }
-
-      async function calculateDrivingBetween(itemA, itemB) {
-        return calculateTransitBetween(itemA, itemB, 'driving');
-      }
-
-      async function calculateWalkingBetween(itemA, itemB) {
-        return calculateTransitBetween(itemA, itemB, 'walking');
-      }
-
-      function getGoogleMapsRouteUrl(itemA, itemB, mode = 'driving') {
-        const o = (itemA.location || itemA.title || '').trim();
-        const d = (itemB.location || itemB.title || '').trim();
-        const travelmode = mode === 'walking' ? 'walking' : 'driving';
-        return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(o + ' Japan')}&destination=${encodeURIComponent(d + ' Japan')}&travelmode=${travelmode}`;
-      }
-
-      function getGoogleMapsDrivingUrl(itemA, itemB) {
-        return getGoogleMapsRouteUrl(itemA, itemB, 'driving');
+        // 若路由伺服器短暫逾時，使用球面距離＋日本道路係數估算
+        const straightKm = haversineKm(ptA, ptB);
+        const roadKm = straightKm * 1.28;
+        const speedKmh = mode === 'walking' ? 4.5 : (roadKm > 25 ? 58 : 32);
+        const estMins = (roadKm / speedKmh) * 60;
+        return { text: formatDurationLabel(estMins, roadKm, mode), missingStop: '' };
       }
 
       /* ---------------------------------------------------------
-         8. 互動地圖渲染 (Leaflet + Google Maps 雙模式)
+         8. 互動地圖渲染 (Leaflet + Google Maps 雙模式，預設常駐於行程最下方)
          --------------------------------------------------------- */
       let leafletMap = null;
       let leafletMarkersLayer = null;
-      let mapVisible = false;
+      let mapVisible = true;
       let mapMode = 'leaflet';
+      let mapResolvingDay = -1;
+      const mapGeoAttempted = new Set();
 
-      function renderMap(focusIndex = -1) {
+      async function autoResolveDayCoords(dayIdx, force = false) {
+        const day = state.days[dayIdx];
+        if (!day || !Array.isArray(day.items) || day.items.length === 0) return;
+        if (mapResolvingDay === dayIdx && !force) return;
+        mapResolvingDay = dayIdx;
+
+        let resolvedAny = false;
+        try {
+          for (const item of day.items) {
+            if (state.activeDay !== dayIdx) break;
+            if (Number.isFinite(item.lat) && Number.isFinite(item.lng)) continue;
+            const attemptKey = `${item.id}::${item.title || ''}::${item.location || ''}`;
+            if (!force && mapGeoAttempted.has(attemptKey)) continue;
+            mapGeoAttempted.add(attemptKey);
+            const pt = await resolveStopCoords(item);
+            if (pt) {
+              resolvedAny = true;
+              if (state.activeDay === dayIdx) renderMap(-1, true);
+            }
+          }
+          if (resolvedAny) {
+            saveLocalState();
+          }
+        } finally {
+          if (mapResolvingDay === dayIdx) mapResolvingDay = -1;
+        }
+      }
+
+      function renderMap(focusIndex = -1, skipAutoResolve = false) {
         const panel = document.getElementById('map-panel');
         if (!panel || !mapVisible) return;
 
-        const day = state.days[state.activeDay] || { items: [] };
+        const dayIdx = state.activeDay;
+        const day = state.days[dayIdx] || { label: '', items: [] };
         const items = day.items || [];
         const points = items
           .map((it, idx) => ({ it, idx }))
           .filter(x => Number.isFinite(x.it.lat) && Number.isFinite(x.it.lng));
 
-        // 組合 Google Maps 多點開車導航連結
+        // 更新地圖副標題與標記數
+        const subEl = document.getElementById('map-panel-subtitle');
+        const cntEl = document.getElementById('map-pin-count');
+        if (subEl) {
+          subEl.textContent = items.length > 0
+            ? `${day.label} · 共 ${items.length} 個地點（點擊下方編號可快速定位）`
+            : `${day.label} · 新增行程後將自動標示所有地點`;
+        }
+        if (cntEl) {
+          cntEl.textContent = items.length > 0 ? `已定位 ${points.length}/${items.length}` : '';
+        }
+
+        // 渲染今日地點快選標籤列
+        const pillsEl = document.getElementById('map-stops-pills');
+        if (pillsEl) {
+          if (items.length === 0) {
+            pillsEl.innerHTML = '<span class="text-[11px] text-muted">尚無當日行程地點</span>';
+          } else {
+            pillsEl.innerHTML = items.map((it, idx) => {
+              const mapped = Number.isFinite(it.lat) && Number.isFinite(it.lng);
+              const isFocus = idx === focusIndex;
+              return `
+                <button type="button" data-map-focus-idx="${idx}" class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border transition active:scale-95 ${
+                  isFocus
+                    ? 'bg-rose-600 text-white border-rose-600'
+                    : mapped
+                      ? 'bg-theme-tint text-theme-primary border-theme'
+                      : 'bg-subtle text-muted border-card'
+                }">
+                  <span class="font-mono">${idx + 1}.</span>
+                  <span class="max-w-[130px] truncate">${escapeHtml(it.title)}</span>
+                  ${mapped ? '' : '<span class="text-[9px] opacity-75">?</span>'}
+                </button>
+              `;
+            }).join('');
+          }
+        }
+
+        // 組合 Google Maps 多點導航連結
         const navLink = document.getElementById('open-day-gmap-link');
-        if (items.length >= 2) {
-          const origin = encodeURIComponent((items[0].location || items[0].title) + ' Japan');
-          const dest = encodeURIComponent((items[items.length - 1].location || items[items.length - 1].title) + ' Japan');
-          const waypoints = items.slice(1, -1).map(i => encodeURIComponent((i.location || i.title) + ' Japan')).join('|');
-          navLink.href = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${waypoints ? '&waypoints=' + waypoints : ''}&travelmode=driving`;
-        } else if (items.length === 1) {
-          navLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((items[0].location || items[0].title) + ' Japan')}`;
-        } else {
-          navLink.href = 'https://www.google.com/maps/@34.45,133.1,9z';
+        if (navLink) {
+          if (items.length >= 2) {
+            const origin = encodeURIComponent((items[0].location || items[0].title) + ' Japan');
+            const dest = encodeURIComponent((items[items.length - 1].location || items[items.length - 1].title) + ' Japan');
+            const waypoints = items.slice(1, -1).map(i => encodeURIComponent((i.location || i.title) + ' Japan')).join('|');
+            navLink.href = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}${waypoints ? '&waypoints=' + waypoints : ''}&travelmode=driving`;
+          } else if (items.length === 1) {
+            navLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((items[0].location || items[0].title) + ' Japan')}`;
+          } else {
+            navLink.href = 'https://www.google.com/maps/@34.45,133.1,9z';
+          }
+        }
+
+        // 若有尚未取得座標的地點，於背景自動查詢補齊標記
+        if (!skipAutoResolve && items.length > points.length) {
+          autoResolveDayCoords(dayIdx, false);
         }
 
         const leafletEl = document.getElementById('leaflet-map');
@@ -2184,21 +1937,35 @@
           points.forEach(({ it, idx }) => {
             const ll = [it.lat, it.lng];
             latLngs.push(ll);
-            const marker = L.marker(ll).addTo(leafletMarkersLayer);
-            marker.bindPopup(`<b>${idx + 1}. ${escapeHtml(it.title)}</b><br><span style="font-size:11px">${escapeHtml(it.time)} ${escapeHtml(it.location)}</span>`);
+            const icon = L.divIcon({
+              className: '',
+              html: `<div class="map-num-pin${idx === focusIndex ? ' is-active' : ''}">${idx + 1}</div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 14],
+              popupAnchor: [0, -14]
+            });
+            const marker = L.marker(ll, { icon }).addTo(leafletMarkersLayer);
+            const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((it.location || it.title) + ' Japan')}`;
+            marker.bindPopup(
+              `<div style="min-width:130px">` +
+              `<b>${idx + 1}. ${escapeHtml(it.title)}</b><br>` +
+              `<span style="font-size:11px;color:#666">${escapeHtml(it.time)} ${escapeHtml(it.location || '')}</span><br>` +
+              `<a href="${gmapUrl}" target="_blank" rel="noopener" style="font-size:11px;color:#b45309;font-weight:700;text-decoration:underline">在 Google 地圖開啟 ↗</a>` +
+              `</div>`
+            );
             if (idx === focusIndex) marker.openPopup();
           });
 
           if (latLngs.length >= 2) {
-            L.polyline(latLngs, { color: '#b45309', weight: 3, dashArray: '6, 6' }).addTo(leafletMarkersLayer);
+            L.polyline(latLngs, { color: '#b45309', weight: 3.5, opacity: 0.8, dashArray: '6, 6' }).addTo(leafletMarkersLayer);
           }
 
           if (focusIndex >= 0 && items[focusIndex] && Number.isFinite(items[focusIndex].lat)) {
-            leafletMap.setView([items[focusIndex].lat, items[focusIndex].lng], 14);
+            leafletMap.setView([items[focusIndex].lat, items[focusIndex].lng], 15);
           } else if (latLngs.length === 1) {
-            leafletMap.setView(latLngs[0], 13);
+            leafletMap.setView(latLngs[0], 14);
           } else {
-            leafletMap.fitBounds(latLngs, { padding: [28, 28] });
+            leafletMap.fitBounds(latLngs, { padding: [32, 32] });
           }
         }, 60);
       }
@@ -2753,34 +2520,26 @@
         // 首頁「⏪ 回復排程」捷徑
         document.getElementById('open-recovery-shortcut-btn').addEventListener('click', () => {
           switchTab('settings');
-          const card = document.getElementById('recovery-card');
-          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const recCard = document.getElementById('recovery-card');
+          if (recCard) recCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
           scanRecoveryHistory();
         });
 
-        // 首頁航班與旅宿收合切換
+        // 航班與旅宿收合切換 / 快速編輯跳轉
         document.getElementById('toggle-info-btn').addEventListener('click', () => {
           state.infoExpanded = !state.infoExpanded;
           saveUiPrefs();
           renderTripMeta();
         });
-
-        // 首頁航班卡片右上角「✎ 編輯」直接跳轉設定頁並聚焦航班欄位
         document.getElementById('quick-edit-meta-btn').addEventListener('click', () => {
           switchTab('settings');
-          renderTripMeta(true);
           const card = document.getElementById('trip-meta-card');
           if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          setTimeout(() => {
-            const el = document.getElementById('set-out-info');
-            if (el) el.focus();
-          }, 220);
         });
 
-        // 日期切換與左右捲動
-        const dayPills = document.getElementById('day-pills');
-        dayPills.addEventListener('click', (e) => {
-          const btn = e.target.closest('.day-pill');
+        // 日期選擇切換與左右捲動
+        document.getElementById('day-pills').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-day-index]');
           if (!btn) return;
           state.activeDay = Number(btn.dataset.dayIndex) || 0;
           saveUiPrefs();
@@ -2788,17 +2547,60 @@
           renderTimeline();
         });
         document.getElementById('day-scroll-left').addEventListener('click', () => {
-          dayPills.scrollBy({ left: -140, behavior: 'smooth' });
+          document.getElementById('day-pills').scrollBy({ left: -140, behavior: 'smooth' });
         });
         document.getElementById('day-scroll-right').addEventListener('click', () => {
-          dayPills.scrollBy({ left: 140, behavior: 'smooth' });
+          document.getElementById('day-pills').scrollBy({ left: 140, behavior: 'smooth' });
         });
 
-        // 地圖開關與雙模式切換
+        // 地圖捲動跳轉、雙模式切換與快速定位
         document.getElementById('toggle-map-btn').addEventListener('click', () => {
-          mapVisible = !mapVisible;
-          document.getElementById('map-panel').classList.toggle('hidden', !mapVisible);
-          if (mapVisible) renderMap();
+          mapVisible = true;
+          const panel = document.getElementById('map-panel');
+          if (panel) {
+            panel.classList.remove('hidden');
+            renderMap();
+            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+        document.getElementById('map-relocate-btn').addEventListener('click', async () => {
+          const btn = document.getElementById('map-relocate-btn');
+          const items = (state.days[state.activeDay] && state.days[state.activeDay].items) || [];
+          if (items.length === 0) {
+            showToast('今天還沒有行程可以定位喔！');
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = '⏳ 定位中...';
+          try {
+            items.forEach(it => {
+              mapGeoAttempted.delete(`${it.id}::${it.title || ''}::${it.location || ''}`);
+            });
+            await autoResolveDayCoords(state.activeDay, true);
+            renderMap(-1, true);
+            const mappedCount = items.filter(it => Number.isFinite(it.lat) && Number.isFinite(it.lng)).length;
+            showToast(`📍 今日已完成定位 ${mappedCount} / ${items.length} 個地點`);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = '🔄 定位';
+          }
+        });
+        document.getElementById('map-stops-pills').addEventListener('click', async (e) => {
+          const btn = e.target.closest('[data-map-focus-idx]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.mapFocusIdx);
+          const items = (state.days[state.activeDay] && state.days[state.activeDay].items) || [];
+          if (!items[idx]) return;
+          if (!Number.isFinite(items[idx].lat) || !Number.isFinite(items[idx].lng)) {
+            showToast(`⏳ 正在定位「${items[idx].title}」...`);
+            const pt = await resolveStopCoords(items[idx]);
+            if (!pt) {
+              showToast(`⚠️ 找不到「${items[idx].title}」的座標，可於編輯補上日本地址`);
+              return;
+            }
+            saveLocalState();
+          }
+          renderMap(idx, true);
         });
         document.getElementById('map-mode-leaflet').addEventListener('click', () => {
           mapMode = 'leaflet';
